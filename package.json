@@ -1,0 +1,8 @@
+{
+  "name": "carte-des-potes",
+  "private": true,
+  "workspaces": ["front", "back", "shared"],
+  "scripts": {
+    "build:shared": "npm run build --workspace @carte-des-potes/shared"
+  }
+}

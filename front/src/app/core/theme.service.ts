@@ -28,9 +28,15 @@ export class ThemeService {
   }
 
   basculer() {
-    const theme = this.themeActuel() === 'sombre' ? 'clair' : 'sombre';
+    const actuel = this.choix ?? this.themeActuel();
+    const theme = actuel === 'sombre' ? 'clair' : 'sombre';
     this.choix = theme;
-    this.appliquer(theme);
+    const reduireAnimations = this.fenetre?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (this.document.startViewTransition && !reduireAnimations) {
+      this.document.startViewTransition(() => this.appliquer(this.choix ?? theme));
+    } else {
+      this.appliquer(theme);
+    }
     try {
       this.fenetre?.localStorage.setItem(CLE_THEME, theme);
     } catch {

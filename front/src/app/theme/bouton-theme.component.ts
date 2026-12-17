@@ -12,7 +12,8 @@ import { ThemeService } from '../core/theme.service';
       [title]="preferences.theme() === 'sombre' ? 'Passer en mode clair' : 'Passer en mode sombre'"
       (click)="preferences.basculer()"
     >
-      <span aria-hidden="true">{{ preferences.theme() === 'sombre' ? '☀' : '☾' }}</span>
+      <span class="icone-theme-clair" aria-hidden="true">☾</span>
+      <span class="icone-theme-sombre" aria-hidden="true">☀</span>
     </button>
   `,
 })

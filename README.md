@@ -99,8 +99,8 @@ Déploie le back. Ouvre son domaine dans le navigateur et vérifie que la route 
 ### 3. Déployer le front Angular
 
 1. Crée un second projet **Hobby** avec le même dépôt GitHub, avec **Root Directory** réglé sur `front`, le preset **Angular** et la même option d’accès aux fichiers hors du dossier racine.
-2. Ajoute `API_ORIGIN` dans les variables de production du front. Utilise le domaine HTTPS du back, sans `/api` à la fin.
-3. Déploie le front. [Sa configuration Vercel](front/vercel.mjs) redirige ses appels `/api` vers NestJS et permet d’ouvrir directement les liens vers un groupe.
+2. Déploie le front. Le domaine HTTPS du back est renseigné dans la [configuration Vercel](front/vercel.json).
+3. Si le domaine du back change, mets à jour la destination de la réécriture /api dans cette configuration. Les liens directs vers les groupes sont aussi pris en charge.
 4. Si `FRONTEND_ORIGIN` n’était pas encore connu, renseigne-le dans le projet back et redéploie ce dernier. Si tu fais aussi des déploiements Preview, configure leurs variables séparément.
 
 Vérifie le site en créant un compte et un groupe, puis recharge le lien du groupe. Les URL Neon et le secret JWT restent réservés au back.

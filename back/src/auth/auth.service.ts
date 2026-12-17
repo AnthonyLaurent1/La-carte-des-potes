@@ -6,9 +6,14 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { QueryFailedError } from 'typeorm';
-import type { UtilisateurPublicDto } from '@carte-des-potes/shared';
+import {
+  presenterUtilisateurPublic,
+  type ConnexionDto,
+  type InscriptionDto,
+  type SessionDto,
+  type UtilisateurPublicDto,
+} from '@carte-des-potes/shared';
 import { UtilisateursRepository } from '../utilisateurs/utilisateurs.repository.js';
-import type { ConnexionInput, InscriptionInput } from './auth.input.js';
 
 function deriverCle(motDePasse: string, sel: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -32,7 +37,7 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  async inscrire(input: InscriptionInput) {
+  async inscrire(input: InscriptionDto) {
     const email = input.email.trim().toLowerCase();
     const sel = randomBytes(16).toString('hex');
     const cle = await deriverCle(input.motDePasse, sel);
@@ -57,7 +62,7 @@ export class AuthService {
     }
   }
 
-  async connecter(input: ConnexionInput) {
+  async connecter(input: ConnexionDto) {
     const utilisateur = await this.utilisateurs.trouverPourConnexion(
       input.email.trim().toLowerCase(),
     );
@@ -77,10 +82,10 @@ export class AuthService {
     return this.ouvrirSession(utilisateur);
   }
 
-  private async ouvrirSession({ id, pseudo }: UtilisateurPublicDto) {
+  private async ouvrirSession(utilisateur: UtilisateurPublicDto): Promise<SessionDto> {
     return {
-      accessToken: await this.jwt.signAsync({ sub: id }),
-      utilisateur: { id, pseudo },
+      accessToken: await this.jwt.signAsync({ sub: utilisateur.id }),
+      utilisateur: presenterUtilisateurPublic(utilisateur),
     };
   }
 }

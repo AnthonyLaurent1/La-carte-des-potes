@@ -1,28 +1,25 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import type {
-  AvisAvecAuteurDto,
-  CoordonneesDto,
-  CreerAdresseDto,
-  DetailAdresseDto,
-  EnregistrerAvisDto,
-  FiltresAdresseDto,
-  GroupeMembreDto,
-  ModifierAdresseDto,
-  ResumeAdresseDto,
-  UtilisateurPublicDto,
+import {
+  presenterCoordonnees,
+  type AdhesionGroupeDto,
+  type AvisAvecAuteurDto,
+  type ConnexionDto,
+  type CoordonneesDto,
+  type CreerAdresseDto,
+  type CreerGroupeDto,
+  type DetailAdresseDto,
+  type EnregistrerAvisDto,
+  type FiltresAdresseDto,
+  type GroupeMembreDto,
+  type InscriptionDto,
+  type InvitationDto,
+  type ModifierAdresseDto,
+  type RejoindreGroupeDto,
+  type ResumeAdresseDto,
+  type SessionDto,
 } from '@carte-des-potes/shared';
 import { firstValueFrom } from 'rxjs';
-
-export interface Session {
-  accessToken: string;
-  utilisateur: UtilisateurPublicDto;
-}
-
-export interface Invitation {
-  code: string;
-  expireLe: string;
-}
 
 export interface ResultatGeocodage {
   libelle: string;
@@ -37,11 +34,12 @@ export class ApiService {
   readonly session = signal(this.lireSession());
 
   async authentifier(email: string, motDePasse: string, pseudo?: string) {
-    const inscription = pseudo !== undefined;
+    const identifiants: ConnexionDto | InscriptionDto =
+      pseudo === undefined ? { email, motDePasse } : { email, motDePasse, pseudo };
     const session = await firstValueFrom(
-      this.http.post<Session>(
-        inscription ? '/api/auth/register' : '/api/auth/login',
-        inscription ? { email, motDePasse, pseudo } : { email, motDePasse },
+      this.http.post<SessionDto>(
+        'pseudo' in identifiants ? '/api/auth/register' : '/api/auth/login',
+        identifiants,
       ),
     );
     sessionStorage.setItem(sessionKey, JSON.stringify(session));
@@ -58,18 +56,20 @@ export class ApiService {
   }
 
   creerGroupe(nom: string) {
-    return firstValueFrom(this.http.post<GroupeMembreDto>('/api/groups', { nom }, this.options()));
+    const groupe: CreerGroupeDto = { nom };
+    return firstValueFrom(this.http.post<GroupeMembreDto>('/api/groups', groupe, this.options()));
   }
 
   rejoindreGroupe(code: string) {
+    const invitation: RejoindreGroupeDto = { code };
     return firstValueFrom(
-      this.http.post<{ groupeId: string }>('/api/groups/join', { code }, this.options()),
+      this.http.post<AdhesionGroupeDto>('/api/groups/join', invitation, this.options()),
     );
   }
 
   inviter(groupeId: string) {
     return firstValueFrom(
-      this.http.post<Invitation>(`/api/groups/${groupeId}/invitations`, null, this.options()),
+      this.http.post<InvitationDto>(`/api/groups/${groupeId}/invitations`, null, this.options()),
     );
   }
 
@@ -129,9 +129,9 @@ export class ApiService {
         timeout: 8000,
       }),
     );
-    return resultat.features.map(({ geometry, properties }) => ({
+    return resultat.features.map(({ geometry: { coordinates: [longitude, latitude] }, properties }) => ({
       libelle: properties.label,
-      coordonnees: { latitude: geometry.coordinates[1], longitude: geometry.coordinates[0] },
+      coordonnees: presenterCoordonnees(latitude, longitude),
     }));
   }
 
@@ -143,9 +143,9 @@ export class ApiService {
     return { headers: { Authorization: 'Bearer ' + (this.session()?.accessToken ?? '') } };
   }
 
-  private lireSession(): Session | null {
+  private lireSession(): SessionDto | null {
     try {
-      return JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null') as Session | null;
+      return JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null') as SessionDto | null;
     } catch {
       return null;
     }

@@ -21,7 +21,7 @@ import {
   type ModifierAdresseDto,
   type TypeLieu,
 } from '@carte-des-potes/shared';
-import { EnregistrerAvisInput } from '../../avis/inputs/enregistrer-avis.input.js';
+import { EnregistrerAvisInput } from '../avis/enregistrer-avis.input.js';
 
 class CoordonneesInput implements CoordonneesDto {
   @IsNumber()

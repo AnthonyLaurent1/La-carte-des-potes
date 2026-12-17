@@ -5,7 +5,13 @@ import {
 } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
 import { DataSource } from 'typeorm';
-import type { GroupeMembreDto, UtilisateurPublicDto } from '@carte-des-potes/shared';
+import {
+  presenterUtilisateurPublic,
+  type AdhesionGroupeDto,
+  type GroupeMembreDto,
+  type InvitationDto,
+  type UtilisateurPublicDto,
+} from '@carte-des-potes/shared';
 import { GroupesRepository } from './groupes.repository.js';
 
 function empreinteCode(code: string): string {
@@ -28,7 +34,7 @@ export class GroupesService {
     const parGroupe = new Map<string, UtilisateurPublicDto[]>();
     for (const { groupeId, utilisateur } of membres) {
       const profils = parGroupe.get(groupeId) ?? [];
-      profils.push({ id: utilisateur.id, pseudo: utilisateur.pseudo });
+      profils.push(presenterUtilisateurPublic(utilisateur));
       parGroupe.set(groupeId, profils);
     }
 
@@ -38,18 +44,18 @@ export class GroupesService {
     });
   }
 
-  creer(utilisateurId: string, nom: string) {
+  creer(utilisateurId: string, nom: string): Promise<GroupeMembreDto> {
     return this.dataSource.transaction(async manager => {
       const groupe = await this.groupes.creerGroupe(nom.trim(), manager);
       await this.groupes.ajouterMembre(groupe.id, utilisateurId, 'admin', manager);
 
       const [{ utilisateur }] = await this.groupes.listerMembres([groupe.id], manager);
-      const membres = [{ id: utilisateur.id, pseudo: utilisateur.pseudo }];
+      const membres = [presenterUtilisateurPublic(utilisateur)];
       return { id: groupe.id, nom: groupe.nom, role: 'admin' as const, nombreMembres: 1, membres };
     });
   }
 
-  async inviter(groupeId: string, utilisateurId: string) {
+  async inviter(groupeId: string, utilisateurId: string): Promise<InvitationDto> {
     const membre = await this.groupes.trouverMembre(groupeId, utilisateurId);
 
     if (membre?.role !== 'admin') {
@@ -64,7 +70,7 @@ export class GroupesService {
     return { code, expireLe: expireLe.toISOString() };
   }
 
-  rejoindre(utilisateurId: string, code: string) {
+  rejoindre(utilisateurId: string, code: string): Promise<AdhesionGroupeDto> {
     return this.dataSource.transaction(async manager => {
       const empreinte = empreinteCode(code);
       const invitation = await this.groupes.trouverInvitation(empreinte, manager);

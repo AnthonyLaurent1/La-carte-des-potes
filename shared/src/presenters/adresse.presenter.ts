@@ -5,6 +5,8 @@ import type {
   ResumeAdresseDto,
 } from '../dto/adresse.dto.js';
 import { presenterAvis } from './avis.presenter.js';
+import { presenterCoordonnees } from './coordonnees.presenter.js';
+import { presenterUtilisateurPublic } from './utilisateur.presenter.js';
 
 type SourceAdresse = Omit<AdresseDto, 'coordonnees'> & CoordonneesDto & { osmId?: string | null };
 type SourceAvis = Parameters<typeof presenterAvis>[0];
@@ -20,10 +22,7 @@ function presenterChampsCommuns(adresse: SourceAdresse) {
     type: adresse.type,
     quartier: adresse.quartier,
     budgetParPersonne: adresse.budgetParPersonne,
-    coordonnees: {
-      latitude: adresse.latitude,
-      longitude: adresse.longitude,
-    },
+    coordonnees: presenterCoordonnees(adresse.latitude, adresse.longitude),
   };
 }
 
@@ -33,8 +32,11 @@ export function presenterResumeAdresse(adresse: SourceAdresse, statistiques: Sta
     osmId: adresse.osmId ?? null,
     nombreAvis: statistiques.nombreAvis,
     noteMoyenne: statistiques.noteMoyenne,
-    auteurs: statistiques.auteurs,
-    recommandation: statistiques.recommandation,
+    auteurs: statistiques.auteurs.map(presenterUtilisateurPublic),
+    recommandation: statistiques.recommandation && {
+      auteur: presenterUtilisateurPublic(statistiques.recommandation.auteur),
+      commentaire: statistiques.recommandation.commentaire,
+    },
   };
 }
 

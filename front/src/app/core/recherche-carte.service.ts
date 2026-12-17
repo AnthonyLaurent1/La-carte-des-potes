@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { CoordonneesDto, TypeLieu } from '@carte-des-potes/shared';
+import { presenterCoordonnees, type CoordonneesDto, type TypeLieu } from '@carte-des-potes/shared';
 import { firstValueFrom } from 'rxjs';
 
 export interface LieuCarte {
@@ -86,7 +86,7 @@ export class RechercheCarteService {
           description: [properties.state, properties.country]
             .filter((valeur) => valeur && valeur !== nom)
             .join(' · '),
-          coordonnees: { latitude, longitude },
+          coordonnees: presenterCoordonnees(latitude, longitude),
         },
       ];
     });
@@ -155,7 +155,7 @@ export class RechercheCarteService {
           quartier:
             tags['addr:neighbourhood'] ?? tags['addr:suburb'] ?? tags['addr:district'] ?? ville,
           specialite: tags['cuisine']?.replaceAll('_', ' ').replaceAll(';', ', '),
-          coordonnees: { latitude, longitude },
+          coordonnees: presenterCoordonnees(latitude, longitude),
         },
       ];
     });
@@ -194,7 +194,7 @@ export class RechercheCarteService {
           rue: [rue, properties.city].filter(Boolean).join(', ') || undefined,
           quartier: properties.locality ?? properties.district ?? properties.city,
           specialite: properties.extra?.cuisine?.replaceAll('_', ' ').replaceAll(';', ', '),
-          coordonnees: { latitude, longitude },
+          coordonnees: presenterCoordonnees(latitude, longitude),
         },
       ];
     });

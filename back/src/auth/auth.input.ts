@@ -6,7 +6,9 @@ import {
   MaxLength,
 } from 'class-validator';
 
-export class ConnexionInput {
+import type { ConnexionDto, InscriptionDto } from '@carte-des-potes/shared';
+
+export class ConnexionInput implements ConnexionDto {
   @IsEmail()
   @MaxLength(254)
   email!: string;
@@ -16,7 +18,7 @@ export class ConnexionInput {
   motDePasse!: string;
 }
 
-export class InscriptionInput extends ConnexionInput {
+export class InscriptionInput extends ConnexionInput implements InscriptionDto {
   @IsString()
   @Matches(/\S/)
   @MaxLength(60)

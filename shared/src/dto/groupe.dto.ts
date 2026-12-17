@@ -15,3 +15,21 @@ export interface GroupeMembreDto extends GroupeDto {
   nombreMembres: number;
   membres: UtilisateurPublicDto[];
 }
+
+export interface CreerGroupeDto {
+  nom: string;
+}
+
+export interface RejoindreGroupeDto {
+  code: string;
+}
+
+export interface AdhesionGroupeDto {
+  groupeId: string;
+  role: RoleGroupe;
+}
+
+export interface InvitationDto {
+  code: string;
+  expireLe: string;
+}

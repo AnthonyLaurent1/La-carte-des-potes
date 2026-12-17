@@ -6,12 +6,13 @@ import type {
   DetailAdresseDto,
   FiltresAdresseDto,
   GroupeMembreDto,
+  InvitationDto,
   Note,
   ResumeAdresseDto,
   TypeLieu,
   UtilisateurPublicDto,
 } from '@carte-des-potes/shared';
-import { ApiService, type Invitation, messageApi, type ResultatGeocodage } from './api.service';
+import { ApiService, messageApi, type ResultatGeocodage } from './api.service';
 import type { LieuCarte } from './recherche-carte.service';
 import { couleur, initiale, nomType, noteFormatee, notes, typesLieu } from './pastilles';
 
@@ -34,7 +35,7 @@ export class CarnetService {
   readonly vue = signal<Vue>('liste');
   readonly listeMobile = signal(false);
   readonly dialogue = signal<Dialogue>(null);
-  readonly invitation = signal<Invitation | null>(null);
+  readonly invitation = signal<InvitationDto | null>(null);
   readonly pioche = signal<ResumeAdresseDto | null>(null);
   readonly point = signal<CoordonneesDto | null>(null);
   readonly placement = signal(false);

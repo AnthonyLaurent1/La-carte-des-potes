@@ -16,18 +16,13 @@
     (pointChoisi)="vm.choisirPoint($event)"
   />
   @if (vm.groupe(); as courant) {
-    <header class="mobile-entete" [class.masque-mobile]="vm.vue() !== 'liste' || vm.listeMobile()">
+    <header
+      class="mobile-entete"
+      [class.masque-mobile]="vm.vue() !== 'liste' || vm.listeMobile()"
+      [attr.inert]="vm.dialogue() ? '' : null"
+    >
       <div class="barre-groupe surface">
-        <button
-          type="button"
-          class="nom-groupe"
-          (click)="vm.ouvrirGroupes()"
-          aria-label="Ouvrir mes groupes"
-        >
-          <strong>{{ courant.nom }}</strong><small
-            >{{ courant.nombreMembres }} {{ courant.nombreMembres === 1 ? 'pote' : 'potes' }}</small
-          >
-        </button>
+        <app-entete-groupe [groupe]="courant" />
         <div class="actions-entete">
           @if (courant.role === 'admin') {
             <button type="button" class="contour" (click)="vm.ouvrirInvitation()">Inviter</button>

@@ -4,6 +4,7 @@ import { CarnetService } from '../core/carnet.service';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CarteComponent } from './carte.component';
+import { EnteteGroupeComponent } from '../groupes/entete-groupe.component';
 import { FiltresChipsComponent } from '../filtres/filtres-chips.component';
 import { DialoguesComponent } from '../dialogues/dialogues.component';
 import { ListeAdressesComponent } from '../adresses/liste-adresses.component';
@@ -16,6 +17,7 @@ import { AvisAdresseComponent } from '../adresses/avis-adresse.component';
   selector: 'app-carte-groupe',
   imports: [
     CarteComponent,
+    EnteteGroupeComponent,
     FiltresChipsComponent,
     DialoguesComponent,
     ListeAdressesComponent,

@@ -1,17 +1,6 @@
 <div class="bureau-entete">
   <div class="ligne">
-    <button
-      type="button"
-      class="nom-groupe"
-      (click)="vm.ouvrirGroupes()"
-      aria-label="Ouvrir mes groupes"
-    >
-      <h1>{{ vm.groupe()!.nom }}</h1>
-      <small
-        >{{ vm.groupe()!.nombreMembres }}
-        {{ vm.groupe()!.nombreMembres === 1 ? 'pote' : 'potes' }}</small
-      >
-    </button>
+    <app-entete-groupe [groupe]="vm.groupe()!" [titre]="true" />
     <div class="actions-entete">
       @if (vm.groupe()!.role === 'admin') {
         <button type="button" class="contour" (click)="vm.ouvrirInvitation()">Inviter</button>
@@ -23,7 +12,18 @@
 </div>
 <div class="mobile-entete-liste">
   <div class="ligne">
-    <h1>{{ vm.adresses().length }} {{ vm.adresses().length === 1 ? 'adresse' : 'adresses' }}</h1>
+    <div class="ligne mobile-titre-adresses">
+      <h1>{{ vm.adresses().length }} {{ vm.adresses().length === 1 ? 'adresse' : 'adresses' }}</h1>
+      <button
+        type="button"
+        class="compteur-potes"
+        aria-haspopup="dialog"
+        [attr.aria-label]="'Voir les potes du groupe ' + vm.groupe()!.nom"
+        (click)="vm.ouvrirMembres(vm.groupe()!)"
+      >
+        {{ vm.groupe()!.nombreMembres }} {{ vm.groupe()!.nombreMembres === 1 ? 'pote' : 'potes' }}
+      </button>
+    </div>
     <div class="actions-entete">
       <button type="button" class="contour" (click)="vm.listeMobile.set(false)">Voir la carte</button>
       <app-bouton-theme />

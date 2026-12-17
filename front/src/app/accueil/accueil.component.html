@@ -1,6 +1,6 @@
 <main class="application conexion">
   <app-carte />
-  <section class="accueil surface">
+  <section class="accueil surface" [attr.inert]="vm.dialogue() ? '' : null">
     <div class="identite">
       <div class="ligne">
         <div class="pile d-accueil" aria-hidden="true">
@@ -120,4 +120,5 @@
       </footer>
     }
   </section>
+  <app-dialogues />
 </main>

@@ -17,7 +17,7 @@ import type { LieuCarte } from './recherche-carte.service';
 import { couleur, initiale, nomType, noteFormatee, notes, typesLieu } from './pastilles';
 
 type Vue = 'liste' | 'fiche' | 'ajout' | 'edition' | 'avis';
-type Dialogue = 'filtres' | 'groupes' | 'invitation' | 'pioche' | null;
+type Dialogue = 'filtres' | 'groupes' | 'membres' | 'invitation' | 'pioche' | null;
 type ActionGroupe = 'creer' | 'rejoindre' | null;
 
 @Injectable({ providedIn: 'root' })
@@ -35,6 +35,7 @@ export class CarnetService {
   readonly vue = signal<Vue>('liste');
   readonly listeMobile = signal(false);
   readonly dialogue = signal<Dialogue>(null);
+  readonly groupeMembres = signal<{ groupe: GroupeMembreDto; retourGroupes: boolean } | null>(null);
   readonly invitation = signal<InvitationDto | null>(null);
   readonly pioche = signal<ResumeAdresseDto | null>(null);
   readonly point = signal<CoordonneesDto | null>(null);
@@ -282,9 +283,36 @@ export class CarnetService {
   }
 
   ouvrirGroupes() {
+    this.groupeMembres.set(null);
     this.actionGroupe.set(null);
     this.erreur.set('');
     this.dialogue.set('groupes');
+  }
+
+  async ouvrirMembres(groupe: GroupeMembreDto) {
+    const cible = { groupe, retourGroupes: this.dialogue() === 'groupes' };
+    this.erreur.set('');
+    this.groupeMembres.set(cible);
+    this.dialogue.set('membres');
+
+    try {
+      const groupes = await this.api.groupes();
+      if (this.dialogue() !== 'membres' || this.groupeMembres() !== cible) return;
+
+      this.groupes.set(groupes);
+      const actualise = groupes.find(({ id }) => id === groupe.id);
+      if (!actualise) {
+        this.fermerDialogue();
+        return;
+      }
+
+      if (this.groupe()?.id === groupe.id) this.groupe.set(actualise);
+      this.groupeMembres.set({ ...cible, groupe: actualise });
+    } catch {
+      if (this.dialogue() === 'membres' && this.groupeMembres() === cible) {
+        this.erreur.set('Impossible d’actualiser la liste des potes.');
+      }
+    }
   }
 
   async ouvrirInvitation() {
@@ -506,6 +534,7 @@ export class CarnetService {
 
   fermerDialogue() {
     this.dialogue.set(null);
+    this.groupeMembres.set(null);
     this.actionGroupe.set(null);
     this.message.set('');
     this.erreur.set('');

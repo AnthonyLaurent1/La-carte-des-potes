@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CarnetService } from '../core/carnet.service';
 import { FormsModule } from '@angular/forms';
+import { couleur } from '../core/pastilles';
 
 @Component({
   selector: 'app-actions-groupe',
@@ -10,4 +11,5 @@ import { FormsModule } from '@angular/forms';
 })
 export class ActionsGroupeComponent {
   readonly vm = inject(CarnetService);
+  readonly couleur = couleur;
 }

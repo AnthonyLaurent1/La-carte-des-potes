@@ -42,23 +42,47 @@
     </button>
   </form>
 } @else {
-  <div class="choix-groupes">
-    @for (groupe of vm.groupes(); track groupe.id) {
-      <button class="secondaire ligne" type="button" (click)="vm.activerGroupe(groupe)">
-        <span>{{ groupe.nom }}</span><small
-          >{{ groupe.nombreMembres }} {{ groupe.nombreMembres === 1 ? 'pote' : 'potes' }}</small
-        >
-      </button>
-    } @empty {
-      <p class="aide">Crée un groupe ou rejoins tes potes avec un code.</p>
-    }
-  </div>
+  @if (vm.groupes().length) {
+    <ul class="choix-groupes">
+      @for (groupe of vm.groupes(); track groupe.id) {
+        <li class="carte-groupe" [class.carte-groupe-actuelle]="vm.groupe()?.id === groupe.id">
+          <button class="ouvrir-carte-groupe" type="button" (click)="vm.activerGroupe(groupe)">
+            <span class="pile avatars-groupe" aria-hidden="true">
+              @for (membre of groupe.membres.slice(0, 3); track membre.id) {
+                <span class="avatar avatar-mini" [style.--avatar]="couleur(membre, groupe.membres)">
+                  {{ vm.initiale(membre) }}
+                </span>
+              }
+            </span>
+            <span class="libelle-carte-groupe">
+              <strong>{{ groupe.nom }}</strong>
+              @if (vm.groupe()?.id === groupe.id) {
+                <small>Groupe actuel</small>
+              }
+            </span>
+            <span class="fleche-groupe" aria-hidden="true">›</span>
+          </button>
+          <button
+            class="compteur-potes"
+            type="button"
+            aria-haspopup="dialog"
+            [attr.aria-label]="'Voir les potes du groupe ' + groupe.nom"
+            (click)="vm.ouvrirMembres(groupe)"
+          >
+            {{ groupe.nombreMembres }} {{ groupe.nombreMembres === 1 ? 'pote' : 'potes' }}
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="aide groupe-vide">Crée un groupe ou rejoins tes potes avec un code.</p>
+  }
 
-  <div class="ligne">
+  <div class="actions-groupes">
     <button class="primaire etendre" type="button" (click)="vm.demanderGroupe('creer')">
       Créer un groupe
     </button>
-    <button class="secondaire etendre" type="button" (click)="vm.demanderGroupe('rejoindre')">
+    <button class="contour etendre" type="button" (click)="vm.demanderGroupe('rejoindre')">
       Rejoindre
     </button>
   </div>

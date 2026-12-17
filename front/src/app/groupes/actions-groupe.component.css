@@ -2,6 +2,90 @@
   display: grid;
   gap: 10px;
 }
-:host h2 {
-  font-size: 1.05rem;
+.choix-groupes {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.carte-groupe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid var(--ligne);
+  border-radius: 15px;
+  background: var(--champ);
+}
+
+.carte-groupe-actuelle {
+  background: color-mix(in srgb, var(--lieu-fond) 53%, var(--papier));
+  border-color: var(--lieu-bord);
+}
+
+.ouvrir-carte-groupe {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  min-height: 41px;
+  padding: 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--encre);
+  text-align: left;
+}
+
+.ouvrir-carte-groupe:hover {
+  background: color-mix(in srgb, var(--encre) 7%, transparent);
+}
+
+.avatars-groupe {
+  flex: none;
+}
+
+.libelle-carte-groupe {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.libelle-carte-groupe strong {
+  font-size: .88rem;
+  line-height: 1.2;
+}
+
+.libelle-carte-groupe small {
+  font-size: .7rem;
+}
+
+.fleche-groupe {
+  color: var(--gris);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.actions-groupes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 5px;
+}
+
+.groupe-vide {
+  padding: 12px;
+  background: var(--doux);
+  border-radius: 12px;
+}
+
+@media (max-width: 360px) {
+  .avatars-groupe .avatar:nth-child(n + 2) {
+    display: none;
+  }
 }

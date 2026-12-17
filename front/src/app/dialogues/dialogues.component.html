@@ -1,8 +1,11 @@
 @if (vm.dialogue(); as ouvert) {
   <div class="voile" (click)="vm.fermerDialogue()">
     <section
+      #panneau
       class="surface dialogue"
+      tabindex="-1"
       [class.dialogue-pioche]="ouvert === 'pioche'"
+      [class.dialogue-groupes]="ouvert === 'groupes' || ouvert === 'membres'"
       (click)="$event.stopPropagation()"
       role="dialog"
       aria-modal="true"
@@ -96,7 +99,7 @@
           </button>
         }
         @case ('groupes') {
-          <div class="ligne">
+          <div class="ligne entete-dialogue-groupe">
             <h2 id="titre-dialogue">Mes groupes</h2>
             <button class="contour" type="button" (click)="vm.fermerDialogue()">Fermer</button>
           </div>
@@ -104,9 +107,46 @@
             <p class="erreur" role="alert">{{ vm.erreur() }}</p>
           }
           <app-actions-groupe />
-          <button class="lien centrer" type="button" (click)="vm.deconnecter()">
-            Se déconnecter
-          </button>
+          <footer class="pied-dialogue-groupe">
+            <button class="lien" type="button" (click)="vm.deconnecter()">Se déconnecter</button>
+          </footer>
+        }
+        @case ('membres') {
+          @if (vm.groupeMembres(); as cible) {
+            <div class="ligne entete-dialogue-groupe">
+              <div>
+                <h2 id="titre-dialogue">{{ cible.groupe.nom }}</h2>
+                <p class="aide">
+                  {{ cible.groupe.nombreMembres }}
+                  {{ cible.groupe.nombreMembres === 1 ? 'pote' : 'potes' }}
+                </p>
+              </div>
+              <button class="contour" type="button" (click)="vm.fermerDialogue()">Fermer</button>
+            </div>
+            @if (vm.erreur()) {
+              <p class="aide" role="status">{{ vm.erreur() }}</p>
+            }
+            <ul class="liste-potes" aria-label="Potes du groupe">
+              @for (membre of cible.groupe.membres; track membre.id) {
+                <li class="pote">
+                  <span class="avatar" aria-hidden="true" [style.--avatar]="couleur(membre, cible.groupe.membres)">
+                    {{ vm.initiale(membre) }}
+                  </span>
+                  <strong>{{ membre.pseudo }}</strong>
+                  @if (vm.session()?.utilisateur?.id === membre.id) {
+                    <small class="pote-moi">Toi</small>
+                  }
+                </li>
+              } @empty {
+                <li class="aide">Aucun pote dans ce groupe.</li>
+              }
+            </ul>
+            @if (cible.retourGroupes) {
+              <footer class="pied-dialogue-groupe">
+                <button class="lien" type="button" (click)="vm.ouvrirGroupes()">← Mes groupes</button>
+              </footer>
+            }
+          }
         }
         @case ('invitation') {
           <div class="ligne">

@@ -30,9 +30,11 @@ export type ModifierAdresseDto = Partial<
   Pick<AdresseDto, 'nom' | 'budgetParPersonne' | 'specialite'>
 >;
 
+/** Critères facultatifs de recherche dans les adresses d’un groupe. */
 export interface FiltresAdresseDto {
   osmId?: string;
   quartier?: string;
+  /** Plafond en euros par personne. Les adresses sans montant sont exclues s’il est renseigné. */
   budgetMax?: number;
   type?: TypeLieu;
 }

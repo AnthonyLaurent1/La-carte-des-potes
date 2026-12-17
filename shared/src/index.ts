@@ -6,3 +6,5 @@ export * from './presenters/adresse.presenter.js';
 export * from './presenters/avis.presenter.js';
 export * from './presenters/coordonnees.presenter.js';
 export * from './presenters/utilisateur.presenter.js';
+export * from './guards/session.guard.js';
+export * from './utils/grouper-par.js';

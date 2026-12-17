@@ -92,6 +92,12 @@ export class RechercheCarteService {
     });
   }
 
+  /**
+   * Recherche les lieux OpenStreetMap autour d’un point via Overpass, avec Photon en secours.
+   *
+   * @param centre - Coordonnées du centre de la recherche.
+   * @param rayon - Rayon de recherche en kilomètres.
+   */
   async etablissements(centre: CoordonneesDto, rayon: number): Promise<LieuCarte[]> {
     try {
       return await this.etablissementsOverpass(centre, rayon);

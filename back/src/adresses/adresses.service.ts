@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { DataSource, QueryFailedError } from 'typeorm';
 import {
+  grouperPar,
   presenterAvis,
   presenterDetailAdresse,
   presenterResumeAdresse,
@@ -36,12 +37,7 @@ export class AdressesService {
       this.avis.pourResumeDuGroupe(groupeId),
     ]);
 
-    const parAdresse = new Map<string, typeof avis>();
-    for (const contribution of avis) {
-      const ensemble = parAdresse.get(contribution.adresseId) ?? [];
-      ensemble.push(contribution);
-      parAdresse.set(contribution.adresseId, ensemble);
-    }
+    const parAdresse = grouperPar(avis, (contribution) => contribution.adresseId);
 
     return adresses.map(adresse => {
       const contributions = parAdresse.get(adresse.id) ?? [];

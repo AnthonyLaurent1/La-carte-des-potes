@@ -9,6 +9,7 @@ export interface InscriptionDto extends ConnexionDto {
   pseudo: string;
 }
 
+/** Session renvoyée par l’API après inscription ou connexion. */
 export interface SessionDto {
   accessToken: string;
   utilisateur: UtilisateurPublicDto;

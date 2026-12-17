@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import {
+  estSessionDto,
   presenterCoordonnees,
   type AdhesionGroupeDto,
   type AvisAvecAuteurDto,
@@ -33,15 +34,26 @@ export class ApiService {
   private readonly http = inject(HttpClient);
   readonly session = signal(this.lireSession());
 
+  /**
+   * Ouvre une session et la conserve pour l’onglet après validation de la réponse.
+   *
+   * @param email - Adresse de connexion.
+   * @param motDePasse - Mot de passe transmis à l’API.
+   * @param pseudo - Pseudo fourni lors d’une inscription.
+   */
   async authentifier(email: string, motDePasse: string, pseudo?: string) {
     const identifiants: ConnexionDto | InscriptionDto =
       pseudo === undefined ? { email, motDePasse } : { email, motDePasse, pseudo };
     const session = await firstValueFrom(
-      this.http.post<SessionDto>(
+      this.http.post<unknown>(
         'pseudo' in identifiants ? '/api/auth/register' : '/api/auth/login',
         identifiants,
       ),
     );
+    if (!estSessionDto(session)) {
+      throw new Error('La réponse de connexion ne contient pas une session valide.');
+    }
+
     sessionStorage.setItem(sessionKey, JSON.stringify(session));
     this.session.set(session);
   }
@@ -145,13 +157,20 @@ export class ApiService {
 
   private lireSession(): SessionDto | null {
     try {
-      return JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null') as SessionDto | null;
+      const valeur: unknown = JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null');
+      return estSessionDto(valeur) ? valeur : null;
     } catch {
       return null;
     }
   }
 }
 
+/**
+ * Traduit une erreur inconnue en message pour l’interface après vérification de son type.
+ *
+ * @param erreur - Erreur interceptée par l’appelant.
+ * @param defaut - Message affiché si aucun détail exploitable n’est disponible.
+ */
 export function messageApi(erreur: unknown, defaut: string): string {
   if (!(erreur instanceof HttpErrorResponse)) return defaut;
   if (erreur.status === 0 || erreur.status === 502 || erreur.status === 503) {

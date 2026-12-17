@@ -6,11 +6,11 @@ import {
 import { createHash, randomBytes } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import {
+  grouperPar,
   presenterUtilisateurPublic,
   type AdhesionGroupeDto,
   type GroupeMembreDto,
   type InvitationDto,
-  type UtilisateurPublicDto,
 } from '@carte-des-potes/shared';
 import { GroupesRepository } from './groupes.repository.js';
 
@@ -31,15 +31,12 @@ export class GroupesService {
     if (adhesions.length === 0) return [];
 
     const membres = await this.groupes.listerMembres(adhesions.map(membre => membre.groupeId));
-    const parGroupe = new Map<string, UtilisateurPublicDto[]>();
-    for (const { groupeId, utilisateur } of membres) {
-      const profils = parGroupe.get(groupeId) ?? [];
-      profils.push(presenterUtilisateurPublic(utilisateur));
-      parGroupe.set(groupeId, profils);
-    }
+    const parGroupe = grouperPar(membres, (membre) => membre.groupeId);
 
     return adhesions.map(({ groupe, role }) => {
-      const membres = parGroupe.get(groupe.id) ?? [];
+      const membres = (parGroupe.get(groupe.id) ?? []).map(({ utilisateur }) =>
+        presenterUtilisateurPublic(utilisateur),
+      );
       return { id: groupe.id, nom: groupe.nom, role, nombreMembres: membres.length, membres };
     });
   }

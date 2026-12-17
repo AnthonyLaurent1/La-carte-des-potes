@@ -1,1 +1,54 @@
-/* You can add global styles to this file, and also import other style files */
+@import 'leaflet/dist/leaflet.css';
+@import './app/app.css';
+
+:root {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: #1b2227;
+  background: #e7e9e3;
+  font-synthesis: none;
+  --encre: #1b2227;
+  --gris: #555e65;
+  --papier: #fff;
+  --ligne: #e0e3e5;
+  --doux: #f0f1f2;
+  --rouge: #bf3018;
+  --rouge-fonce: #a42512;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 290px; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .48; cursor: default; }
+button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #286798; outline-offset: 3px; }
+h1, h2, h3, p, blockquote { margin: 0; }
+a { color: var(--rouge-fonce); }
+.leaflet-tile-pane { filter: saturate(.72) contrast(.9) brightness(1.09); }
+.leaflet-container.placement-actif { cursor: crosshair; }
+.leaflet-control-attribution { font-size: .68rem; }
+.repere { display: grid; place-items: center; background: transparent; border: 0; }
+.repere-contenu {
+  display: inline-flex; gap: 5px; align-items: center;
+  background: #fff; color: var(--encre); border: 1px solid #e6e9e9; border-radius: 30px;
+  padding: 4px 9px 4px 5px; min-height: 31px; white-space: nowrap;
+  font: 800 .82rem 'Segoe UI', system-ui, sans-serif; box-shadow: 0 2px 6px #1724253b;
+}
+.repere-contenu > span:last-child { overflow: hidden; text-overflow: ellipsis; max-width: 154px; }
+.repere-avatar { display: grid; place-items: center; border-radius: 50%; width: 21px; height: 21px; color: var(--encre); font-size: .66rem; }
+.repere-selectionne .repere-contenu { color: #fff; background: var(--encre); border-color: #30383f; }
+.repere-brouillon .repere-contenu { background: var(--rouge); color: #fff; padding-inline: 14px; }
+@media (max-width: 700px) {
+  .leaflet-bottom.leaflet-right { bottom: max(149px, calc(131px + env(safe-area-inset-bottom))); }
+  .choix-point .leaflet-bottom.leaflet-right { bottom: 12px; }
+}
+.repere-etablissement .repere-contenu {
+  display: grid;
+  place-items: center;
+  background: #e6f4ff;
+  color: #174e73;
+  border-color: #b7d8ed;
+  width: 25px;
+  min-height: 25px;
+  padding: 0;
+  font-size: .73rem;
+}

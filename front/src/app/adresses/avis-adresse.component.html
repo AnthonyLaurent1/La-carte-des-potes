@@ -1,0 +1,47 @@
+<form class="form-panneau" (ngSubmit)="vm.enregistrerAvis()" #formAvis="ngForm">
+  <div class="zone-panneau formulaire">
+    <button class="contour retour" type="button" (click)="vm.vue.set('fiche'); vm.erreur.set('')">
+      ← {{ vm.fiche()?.nom }}
+    </button>
+    @if (vm.session(); as connecte) {
+      <span class="avatar avatar-grand" [style.--avatar]="vm.couleur(connecte.utilisateur)">{{
+        vm.initiale(connecte.utilisateur)
+      }}</span>
+      <h1>Ton avis, {{ connecte.utilisateur.pseudo }}</h1>
+    }
+    @if (vm.erreur()) {
+      <p class="erreur" role="alert">{{ vm.erreur() }}</p>
+    }
+    <div class="options grille-cinq" role="group" aria-label="Note sur cinq">
+      @for (note of vm.notes; track note) {
+        <button
+          type="button"
+          class="contour"
+          [class.actif]="vm.formulaireAvis.note === note"
+          [attr.aria-pressed]="vm.formulaireAvis.note === note"
+          (click)="vm.formulaireAvis.note = note"
+        >
+          {{ note }}
+        </button>
+      }
+    </div>
+    <label
+      >Ce que tu dirais à un pote<textarea
+        name="commentaire"
+        [(ngModel)]="vm.formulaireAvis.commentaire"
+        required
+        maxlength="280"
+        rows="5"
+      ></textarea>
+    </label>
+    <p class="aide">Un seul avis par personne : celui-ci remplace l’ancien.</p>
+  </div>
+  <footer class="pied-panneau ligne">
+    <button class="primaire etendre" type="submit" [disabled]="formAvis.invalid || vm.occupe()">
+      Enregistrer
+    </button>
+    <button class="secondaire" type="button" (click)="vm.vue.set('fiche'); vm.erreur.set('')">
+      Annuler
+    </button>
+  </footer>
+</form>

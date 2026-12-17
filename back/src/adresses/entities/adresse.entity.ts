@@ -5,6 +5,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Unique,
   type Relation,
 } from 'typeorm';
 import type { TypeLieu } from '@carte-des-potes/shared';
@@ -12,6 +13,8 @@ import { GroupeEntity } from '../../groupes/entities/groupe.entity.js';
 
 @Entity('adresses')
 @Index(['groupeId', 'quartier'])
+@Index('uq_adresse_groupe_osm', ['groupeId', 'osmId'], { unique: true })
+@Unique('uq_adresse_groupe_nom_rue', ['groupeId', 'nom', 'rue'])
 export class AdresseEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -23,20 +26,23 @@ export class AdresseEntity {
   @JoinColumn({ name: 'groupeId' })
   groupe!: Relation<GroupeEntity>;
 
-  @Column('text')
+  @Column({ type: 'text', collation: 'NOCASE' })
   nom!: string;
 
   @Column('text')
   type!: TypeLieu;
 
-  @Column('text')
+  @Column({ type: 'text', collation: 'NOCASE' })
   rue!: string;
 
   @Column('text')
   quartier!: string;
 
-  @Column('real')
-  budgetParPersonne!: number;
+  @Column({ type: 'real', nullable: true })
+  budgetParPersonne!: number | null;
+
+  @Column({ type: 'text', nullable: true })
+  osmId!: string | null;
 
   @Column('text')
   specialite!: string;

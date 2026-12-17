@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+.accueil {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(390px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  min-height: min(555px, calc(100dvh - 32px));
+  padding: 29px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.identite h1 {
+  font-size: clamp(1.85rem, 3vw, 2.12rem);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  margin: 17px 0 7px;
+  font-weight: 850;
+}
+.identite p,
+.accueil-pied p {
+  color: var(--gris);
+  line-height: 1.5;
+  font-size: 0.86rem;
+}
+.accueil-form {
+  display: grid;
+  gap: 10px;
+}
+.accueil-form h2 {
+  font-size: 1.1rem;
+  letter-spacing: -0.025em;
+}
+.accueil-pied {
+  margin-top: auto;
+  display: grid;
+  gap: 9px;
+  text-align: center;
+}
+.accueil-pied p {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 700px) {
+  .accueil {
+    inset: 0;
+    transform: none;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    padding: 27px 22px max(21px, env(safe-area-inset-bottom));
+    box-shadow: none;
+    gap: 22px;
+  }
+  .identite {
+    margin-top: clamp(9px, 6vh, 60px);
+  }
+  .identite h1 {
+    max-width: 245px;
+    font-size: 2.35rem;
+  }
+  .identite p {
+    max-width: 250px;
+  }
+}

@@ -1,0 +1,65 @@
+@if (vm.actionGroupe() === 'creer') {
+  <form class="formulaire" (ngSubmit)="vm.creerGroupe()" #creation="ngForm">
+    <label
+      >Nom du groupe<input
+        name="nomGroupe"
+        [(ngModel)]="vm.nomGroupe"
+        placeholder="Les Affamés"
+        required
+        maxlength="80"
+    /></label>
+    <button class="primaire" type="submit" [disabled]="creation.invalid || vm.occupe()">
+      Créer mon groupe
+    </button>
+    <button
+      class="lien centrer"
+      type="button"
+      (click)="vm.actionGroupe.set(null); vm.erreur.set('')"
+    >
+      Retour
+    </button>
+  </form>
+} @else if (vm.actionGroupe() === 'rejoindre') {
+  <form class="formulaire" (ngSubmit)="vm.rejoindreGroupe()" #rejoindre="ngForm">
+    <label
+      >Code d’invitation<input
+        name="codeGroupe"
+        [(ngModel)]="vm.codeInvitation"
+        autocomplete="off"
+        placeholder="Colle le code d’un pote"
+        required
+        maxlength="64"
+    /></label>
+    <button class="primaire" type="submit" [disabled]="rejoindre.invalid || vm.occupe()">
+      Rejoindre mes potes
+    </button>
+    <button
+      class="lien centrer"
+      type="button"
+      (click)="vm.actionGroupe.set(null); vm.erreur.set('')"
+    >
+      Retour
+    </button>
+  </form>
+} @else {
+  <div class="choix-groupes">
+    @for (groupe of vm.groupes(); track groupe.id) {
+      <button class="secondaire ligne" type="button" (click)="vm.activerGroupe(groupe)">
+        <span>{{ groupe.nom }}</span><small
+          >{{ groupe.nombreMembres }} {{ groupe.nombreMembres === 1 ? 'pote' : 'potes' }}</small
+        >
+      </button>
+    } @empty {
+      <p class="aide">Crée un groupe ou rejoins tes potes avec un code.</p>
+    }
+  </div>
+
+  <div class="ligne">
+    <button class="primaire etendre" type="button" (click)="vm.demanderGroupe('creer')">
+      Créer un groupe
+    </button>
+    <button class="secondaire etendre" type="button" (click)="vm.demanderGroupe('rejoindre')">
+      Rejoindre
+    </button>
+  </div>
+}

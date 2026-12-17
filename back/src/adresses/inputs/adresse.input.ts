@@ -54,9 +54,15 @@ export class CreerAdresseInput implements CreerAdresseDto {
   @MaxLength(80)
   quartier!: string;
 
+  @ValidateIf((_objet, valeur) => valeur !== null)
   @IsNumber()
   @Min(0)
-  budgetParPersonne!: number;
+  budgetParPersonne!: number | null;
+
+  @ValidateIf((_objet, valeur) => valeur !== undefined)
+  @IsString()
+  @Matches(/^[NWR][1-9]\d{0,19}$/)
+  osmId?: string;
 
   @IsString()
   @Matches(/\S/)
@@ -88,6 +94,11 @@ export class ModifierAdresseInput
   implements ModifierAdresseDto {}
 
 export class FiltrerAdressesInput implements FiltresAdresseDto {
+  @ValidateIf((_objet, valeur) => valeur !== undefined)
+  @IsString()
+  @Matches(/^[NWR][1-9]\d{0,19}$/)
+  osmId?: string;
+
   @ValidateIf((_objet, valeur) => valeur !== undefined)
   @IsString()
   @Matches(/\S/)

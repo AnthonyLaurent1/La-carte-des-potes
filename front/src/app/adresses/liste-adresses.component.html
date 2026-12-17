@@ -1,0 +1,137 @@
+<div class="bureau-entete">
+  <div class="ligne">
+    <button
+      type="button"
+      class="nom-groupe"
+      (click)="vm.ouvrirGroupes()"
+      aria-label="Ouvrir mes groupes"
+    >
+      <h1>{{ vm.groupe()!.nom }}</h1>
+      <small
+        >{{ vm.groupe()!.nombreMembres }}
+        {{ vm.groupe()!.nombreMembres === 1 ? 'pote' : 'potes' }}</small
+      >
+    </button>
+    @if (vm.groupe()!.role === 'admin') {
+      <button type="button" class="contour" (click)="vm.ouvrirInvitation()">Inviter</button>
+    }
+  </div>
+  <app-filtres-chips />
+</div>
+<div class="mobile-entete-liste">
+  <div class="ligne">
+    <h1>{{ vm.adresses().length }} {{ vm.adresses().length === 1 ? 'adresse' : 'adresses' }}</h1>
+    <button type="button" class="contour" (click)="vm.listeMobile.set(false)">Voir la carte</button>
+  </div>
+  <app-filtres-chips />
+</div>
+<div class="liste-adresses">
+  @if (vm.chargement()) {
+    <p class="etat" role="status">Recherche des adresses…</p>
+  } @else if (vm.erreurListe()) {
+    <p class="erreur" role="alert">{{ vm.erreurListe() }}</p>
+    <button type="button" class="contour" (click)="vm.chargerAdresses()">Réessayer</button>
+  } @else {
+    @for (adresse of vm.adresses(); track adresse.id) {
+      <button class="adresse-liste" type="button" (click)="vm.ouvrirFiche(adresse.id)">
+        @if (adresse.recommandation; as reco) {
+          <span
+            class="avatar avatar-liste bureau-avatar"
+            [style.--avatar]="vm.couleur(reco.auteur)"
+            [title]="reco.auteur.pseudo"
+            >{{ vm.initiale(reco.auteur) }}</span
+          >
+        }
+        <span class="corps-adresse">
+          <strong>{{ adresse.nom }}</strong>
+          <small
+            >{{ vm.nomType(adresse.type) }} · {{ adresse.quartier }} ·
+            {{ vm.libelleBudget(adresse.budgetParPersonne) }}</small
+          >
+          @if (adresse.recommandation; as reco) {
+            <span class="extrait"
+              ><i class="avatar avatar-mini" [style.--avatar]="vm.couleur(reco.auteur)">{{
+                vm.initiale(reco.auteur)
+              }}</i
+              >« {{ reco.commentaire }} »</span
+            >
+          }
+        </span>
+        <span class="note-liste" aria-label="Note moyenne">{{
+          vm.noteFormatee(adresse.noteMoyenne)
+        }}</span>
+      </button>
+    } @empty {
+      <div class="etat vide">
+        @if (vm.filtres().budgetMax !== undefined || vm.filtres().quartier || vm.filtres().type) {
+          <strong>Aucune adresse trouvée</strong>
+          <p>Essaie un autre quartier ou élargis ton budget.</p>
+          <button
+            class="lien"
+            type="button"
+            (click)="vm.brouillonFiltres = {}; vm.appliquerFiltres()"
+          >
+            Réinitialiser les filtres
+          </button>
+        } @else {
+          <strong>La carte est encore vide</strong>
+          <p>Ajoute une première adresse testée par le groupe.</p>
+        }
+      </div>
+    }
+  }
+</div>
+<div class="apercu-mobile">
+  @if (vm.selectionnee(); as adresse) {
+    <button class="apercu-adresse" type="button" (click)="vm.ouvrirFiche(adresse.id)">
+      <span
+        ><strong>{{ adresse.nom }}</strong
+        ><small
+          >{{ vm.noteFormatee(adresse.noteMoyenne) }}/5 · {{ adresse.quartier }} ·
+          {{ vm.libelleBudget(adresse.budgetParPersonne) }}</small
+        ></span
+      >
+      <span class="pile">
+        @for (auteur of adresse.auteurs.slice(0, 4); track auteur.id) {
+          <span
+            class="avatar avatar-mini"
+            [style.--avatar]="vm.couleur(auteur)"
+            [title]="auteur.pseudo"
+            >{{ vm.initiale(auteur) }}</span
+          >
+        }
+      </span>
+    </button>
+  } @else {
+    <p class="etat">
+      {{
+        vm.erreurListe() ||
+          (vm.chargement() ? 'Recherche des adresses…' : 'Aucune adresse à afficher.')
+      }}
+    </p>
+    @if (vm.erreurListe()) {
+      <button type="button" class="lien" (click)="vm.chargerAdresses()">Réessayer</button>
+    }
+  }
+</div>
+<footer class="pied-panneau ligne">
+  <button
+    class="primaire etendre"
+    type="button"
+    (click)="vm.tirerAdresse()"
+    [disabled]="vm.chargement() || !vm.adresses().length"
+  >
+    On pioche ?
+  </button>
+  <button class="secondaire bouton-liste" type="button" (click)="vm.listeMobile.set(true)">
+    Liste
+  </button>
+  <button
+    class="secondaire bouton-ajouter"
+    type="button"
+    (click)="vm.ajouterAdresse()"
+    aria-label="Ajouter une adresse"
+  >
+    <span class="ajouter-texte">Ajouter</span><span class="ajouter-plus" aria-hidden="true">+</span>
+  </button>
+</footer>

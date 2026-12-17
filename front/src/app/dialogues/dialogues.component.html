@@ -1,0 +1,182 @@
+@if (vm.dialogue(); as ouvert) {
+  <div class="voile" (click)="vm.fermerDialogue()">
+    <section
+      class="surface dialogue"
+      [class.dialogue-pioche]="ouvert === 'pioche'"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titre-dialogue"
+    >
+      @switch (ouvert) {
+        @case ('filtres') {
+          <div class="ligne">
+            <h2 id="titre-dialogue">Filtrer</h2>
+            <button class="contour" type="button" (click)="vm.fermerDialogue()">Fermer</button>
+          </div>
+          <div class="bloc-filtre">
+            <h3>Quartier</h3>
+            <div class="options">
+              <button
+                type="button"
+                class="contour"
+                [class.actif]="!vm.brouillonFiltres.quartier"
+                (click)="vm.brouillonFiltres.quartier = undefined"
+              >
+                Partout
+              </button>
+              @for (quartier of vm.quartiers(); track quartier) {
+                <button
+                  type="button"
+                  class="contour"
+                  [class.actif]="vm.brouillonFiltres.quartier === quartier"
+                  (click)="vm.brouillonFiltres.quartier = quartier"
+                >
+                  {{ quartier }}
+                </button>
+              }
+            </div>
+          </div>
+          <div class="bloc-filtre">
+            <h3>Budget maximum par personne</h3>
+            <div class="options">
+              @for (budget of vm.budgets; track budget) {
+                <button
+                  type="button"
+                  class="contour"
+                  [class.actif]="vm.brouillonFiltres.budgetMax === budget"
+                  (click)="vm.brouillonFiltres.budgetMax = budget"
+                >
+                  {{ budget }} €
+                </button>
+              }
+              <button
+                type="button"
+                class="contour"
+                [class.actif]="vm.brouillonFiltres.budgetMax === undefined"
+                (click)="vm.brouillonFiltres.budgetMax = undefined"
+              >
+                Libre
+              </button>
+            </div>
+          </div>
+          <div class="bloc-filtre">
+            <h3>Type de lieu</h3>
+            <div class="options">
+              <button
+                type="button"
+                class="contour"
+                [class.actif]="!vm.brouillonFiltres.type"
+                (click)="vm.brouillonFiltres.type = undefined"
+              >
+                Tous
+              </button>
+              @for (type of vm.types; track type.id) {
+                <button
+                  type="button"
+                  class="contour"
+                  [class.actif]="vm.brouillonFiltres.type === type.id"
+                  (click)="vm.brouillonFiltres.type = type.id"
+                >
+                  {{ type.nom }}
+                </button>
+              }
+            </div>
+          </div>
+          <button class="primaire" type="button" (click)="vm.appliquerFiltres()">
+            Voir les adresses
+          </button>
+          <button
+            class="lien centrer"
+            type="button"
+            (click)="vm.brouillonFiltres = {}; vm.appliquerFiltres()"
+          >
+            Réinitialiser
+          </button>
+        }
+        @case ('groupes') {
+          <div class="ligne">
+            <h2 id="titre-dialogue">Mes groupes</h2>
+            <button class="contour" type="button" (click)="vm.fermerDialogue()">Fermer</button>
+          </div>
+          @if (vm.erreur()) {
+            <p class="erreur" role="alert">{{ vm.erreur() }}</p>
+          }
+          <app-actions-groupe />
+          <button class="lien centrer" type="button" (click)="vm.deconnecter()">
+            Se déconnecter
+          </button>
+        }
+        @case ('invitation') {
+          <div class="ligne">
+            <h2 id="titre-dialogue">Inviter un pote</h2>
+            <button class="contour" type="button" (click)="vm.fermerDialogue()">Fermer</button>
+          </div>
+          @if (vm.erreur()) {
+            <p class="erreur" role="alert">{{ vm.erreur() }}</p>
+          }
+          @if (vm.invitation(); as invitationGroupe) {
+            <label
+              >Code d’invitation<input
+                readonly
+                [value]="invitationGroupe.code"
+                (focus)="$any($event.target).select()"
+            /></label>
+            <p class="aide">Valable 24 heures pour une personne.</p>
+            <button class="primaire" type="button" (click)="vm.copierInvitation()">
+              Copier le code
+            </button>
+            @if (vm.message()) {
+              <p class="aide centrer" role="status">{{ vm.message() }}</p>
+            }
+          } @else if (vm.occupe()) {
+            <p class="etat" role="status">Création du code…</p>
+          }
+        }
+        @case ('pioche') {
+          @if (vm.pioche(); as adresse) {
+            <div class="ligne pioche-entete">
+              <p>
+                Pioché parmi {{ vm.adresses().length }}
+                {{ vm.adresses().length === 1 ? 'adresse' : 'adresses' }}
+                @if (vm.filtres().budgetMax !== undefined) {
+                  · {{ vm.filtres().budgetMax }} € max
+                }
+              </p>
+              <button
+                class="fermer-pioche"
+                type="button"
+                (click)="vm.fermerDialogue()"
+                aria-label="Fermer"
+              >
+                ×
+              </button>
+            </div>
+            <div class="carte-pioche">
+              @if (adresse.recommandation; as reco) {
+                <span class="avatar avatar-grand" [style.--avatar]="vm.couleur(reco.auteur)">{{
+                  vm.initiale(reco.auteur)
+                }}</span>
+                <p>{{ reco.auteur.pseudo }} te dit :</p>
+                <blockquote>« {{ reco.commentaire }} »</blockquote>
+              }
+              <h2 id="titre-dialogue">{{ adresse.nom }}</h2>
+              <p>
+                {{ adresse.quartier }} · {{ vm.libelleBudget(adresse.budgetParPersonne) }} ·
+                {{ vm.noteFormatee(adresse.noteMoyenne) }}/5
+              </p>
+            </div>
+            <div class="actions-pioche">
+              <button class="secondaire" type="button" (click)="vm.tirerAdresse()">
+                Repiocher
+              </button>
+              <button class="primaire" type="button" (click)="vm.ouvrirFiche(adresse.id)">
+                Voir la fiche
+              </button>
+            </div>
+          }
+        }
+      }
+    </section>
+  </div>
+}

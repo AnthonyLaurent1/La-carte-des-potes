@@ -1,0 +1,121 @@
+:host,
+.support,
+.plan {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.plan {
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      176deg,
+      transparent 0 119px,
+      #fff 120px 130px,
+      transparent 131px 174px
+    ),
+    repeating-linear-gradient(
+      86deg,
+      transparent 0 151px,
+      #fff 152px 163px,
+      transparent 164px 220px
+    ),
+    #e7e9e3;
+}
+.parc {
+  position: absolute;
+  display: block;
+  background: #cce4bf;
+}
+.parc-nord {
+  top: 13%;
+  right: 15%;
+  width: 14%;
+  height: 23%;
+}
+.parc-sud {
+  bottom: 14%;
+  left: 47%;
+  width: 16%;
+  height: 17%;
+}
+.canal {
+  position: absolute;
+  display: block;
+  top: -19%;
+  left: 54%;
+  height: 145%;
+  width: 27%;
+  border-left: clamp(13px, 2vw, 29px) solid #acd4e8;
+  border-radius: 43%;
+  transform: rotate(-8deg);
+}
+.support {
+  background: transparent;
+  z-index: 1;
+}
+.outils-carte {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+  max-width: min(330px, calc(100% - 24px));
+}
+.outils-carte .contour {
+  box-shadow: 0 2px 6px #17242522;
+}
+.recherche-ville {
+  width: min(325px, calc(100vw - 24px));
+  padding: 11px;
+  display: grid;
+  gap: 8px;
+}
+.recherche-ville form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: end;
+}
+.recherche-ville .suggestions:empty {
+  display: none;
+}
+.statut-carte {
+  background: white;
+  border-radius: 9px;
+  color: #485052;
+  font-size: 0.75rem;
+  padding: 6px 9px;
+}
+.statut-carte:empty {
+  display: none;
+}
+@media (max-width: 700px) {
+  .outils-carte {
+    top: 122px;
+    right: 12px;
+  }
+}
+.alerte-tuiles {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  bottom: 23px;
+  max-width: 240px;
+  padding: 8px 12px;
+  background: #fff;
+  border-radius: 12px;
+  color: #485052;
+  font-size: 0.75rem;
+}
+@media (max-width: 700px) {
+  .alerte-tuiles {
+    bottom: 170px;
+    right: 12px;
+  }
+  .canal {
+    left: 28%;
+  }
+}

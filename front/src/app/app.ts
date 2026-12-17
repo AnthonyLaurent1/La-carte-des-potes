@@ -1,12 +1,13 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { CarnetService } from './core/carnet.service';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  host: { '(document:keydown.escape)': 'carnet.echapper()' },
 })
 export class App {
-  protected readonly title = signal('front');
+  readonly carnet = inject(CarnetService);
 }

@@ -1,4 +1,5 @@
 import type { AvisAvecAuteurDto, EnregistrerAvisDto } from './avis.dto.js';
+import type { UtilisateurPublicDto } from './groupe.dto.js';
 
 export const TYPES_LIEU = ['restaurant', 'bar', 'cafe'] as const;
 export type TypeLieu = (typeof TYPES_LIEU)[number];
@@ -15,13 +16,14 @@ export interface AdresseDto {
   type: TypeLieu;
   rue: string;
   quartier: string;
-  budgetParPersonne: number;
+  budgetParPersonne: number | null;
   specialite: string;
   coordonnees: CoordonneesDto;
 }
 
 export type CreerAdresseDto = Omit<AdresseDto, 'id' | 'groupeId'> & {
   premierAvis: EnregistrerAvisDto;
+  osmId?: string;
 };
 
 export type ModifierAdresseDto = Partial<
@@ -29,6 +31,7 @@ export type ModifierAdresseDto = Partial<
 >;
 
 export interface FiltresAdresseDto {
+  osmId?: string;
   quartier?: string;
   budgetMax?: number;
   type?: TypeLieu;
@@ -38,8 +41,11 @@ export type ResumeAdresseDto = Pick<
   AdresseDto,
   'id' | 'nom' | 'type' | 'quartier' | 'budgetParPersonne' | 'coordonnees'
 > & {
+  osmId: string | null;
   nombreAvis: number;
   noteMoyenne: number | null;
+  auteurs: UtilisateurPublicDto[];
+  recommandation: Pick<AvisAvecAuteurDto, 'auteur' | 'commentaire'> | null;
 };
 
 export type DetailAdresseDto = AdresseDto & {

@@ -1,0 +1,82 @@
+<main class="application" [class.choix-point]="vm.placement() || vm.rechercheLieu()">
+  <app-carte
+    [active]="!!vm.groupe()"
+    [adresses]="vm.adresses()"
+    [membres]="vm.groupe()?.membres ?? []"
+    [selection]="vm.selection()"
+    [attr.inert]="vm.dialogue() ? '' : null"
+    [placement]="vm.placement()"
+    [rechercheLieu]="vm.rechercheLieu()"
+    [lieuxVisibles]="vm.rechercheLieu() || vm.vue() === 'liste'"
+    (lieuChoisi)="vm.choisirLieu($event)"
+    [nouveauRepere]="vm.point()"
+    (adresseChoisie)="vm.selectionnerSurCarte($event)"
+    (pointChoisi)="vm.choisirPoint($event)"
+  />
+  @if (vm.groupe(); as courant) {
+    <header class="mobile-entete" [class.masque-mobile]="vm.vue() !== 'liste' || vm.listeMobile()">
+      <div class="barre-groupe surface">
+        <button
+          type="button"
+          class="nom-groupe"
+          (click)="vm.ouvrirGroupes()"
+          aria-label="Ouvrir mes groupes"
+        >
+          <strong>{{ courant.nom }}</strong><small
+            >{{ courant.nombreMembres }} {{ courant.nombreMembres === 1 ? 'pote' : 'potes' }}</small
+          >
+        </button>
+        @if (courant.role === 'admin') {
+          <button type="button" class="contour" (click)="vm.ouvrirInvitation()">Inviter</button>
+        }
+      </div>
+      <app-filtres-chips />
+    </header>
+
+    @if (vm.rechercheLieu()) {
+      <div class="fermer-recherche-lieu">
+        <button type="button" class="contour" (click)="vm.rechercheLieu.set(false)">
+          Saisir à la main
+        </button>
+      </div>
+    }
+
+    @if (vm.placement()) {
+      <div class="aide-placement surface" role="status">
+        <strong>Place le repère sur la carte</strong>
+        <button type="button" class="contour" (click)="vm.placement.set(false)">Annuler</button>
+      </div>
+    }
+
+    <section
+      class="panneau surface"
+      [attr.inert]="vm.dialogue() ? '' : null"
+      [class.panneau-liste]="vm.vue() === 'liste'"
+      [class.liste-mobile]="vm.vue() === 'liste' && vm.listeMobile()"
+      [class.mobile-carte]="vm.vue() === 'liste' && !vm.listeMobile()"
+      [class.pleine-page]="vm.vue() !== 'liste'"
+      [attr.aria-label]="vm.vue() === 'liste' ? 'Adresses du groupe' : 'Fiche et formulaires'"
+    >
+      @switch (vm.vue()) {
+        @case ('liste') {
+          <app-liste-adresses />
+        }
+        @case ('fiche') {
+          <app-fiche-adresse />
+        }
+        @case ('ajout') {
+          <app-ajout-adresse />
+        }
+        @case ('edition') {
+          <app-edition-adresse />
+        }
+        @case ('avis') {
+          <app-avis-adresse />
+        }
+      }
+    </section>
+    <app-dialogues />
+  } @else {
+    <p class="etat-route surface" role="status">{{ vm.erreur() || 'Chargement du groupe…' }}</p>
+  }
+</main>

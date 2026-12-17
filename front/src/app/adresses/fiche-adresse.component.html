@@ -1,0 +1,59 @@
+<div class="zone-panneau">
+  <button class="contour retour" type="button" (click)="vm.revenirListe()">
+    ← Toutes les adresses
+  </button>
+  @if (vm.erreur()) {
+    <p class="erreur" role="alert">{{ vm.erreur() }}</p>
+  }
+  @if (vm.fiche(); as lieu) {
+    <h1 class="titre-fiche">{{ lieu.nom }}</h1>
+    <p class="sous-titre">
+      {{ vm.nomType(lieu.type) }} · {{ lieu.quartier }} ·
+      {{ vm.libelleBudget(lieu.budgetParPersonne, true) }}
+    </p>
+    <a
+      class="adresse-lien"
+      [href]="vm.lienItineraire()"
+      target="_blank"
+      rel="noopener noreferrer"
+      >{{ lieu.rue }}</a
+    >
+    <div class="synthese">
+      <strong>{{ vm.noteFormatee(vm.moyenne(lieu)) }}</strong>
+      <span
+        >{{ lieu.avis.length }} {{ lieu.avis.length === 1 ? 'pote l’a testé' : 'potes l’ont testé'
+        }}<b>À goûter : {{ lieu.specialite }}</b></span
+      >
+    </div>
+    <div class="avis-liste">
+      @for (avis of lieu.avis; track avis.id) {
+        <div class="avis">
+          <span class="avatar avatar-mini" [style.--avatar]="vm.couleur(avis.auteur)">{{
+            vm.initiale(avis.auteur)
+          }}</span>
+          <div>
+            <strong
+              >{{ avis.auteur.id === vm.session()?.utilisateur?.id ? 'Toi' : avis.auteur.pseudo }} ·
+              {{ avis.note }}/5</strong
+            >
+            <p>{{ avis.commentaire }}</p>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (!vm.erreur()) {
+    <p class="etat" role="status">Chargement de la fiche…</p>
+  }
+</div>
+@if (vm.fiche()) {
+  <footer class="pied-panneau ligne">
+    <button type="button" class="primaire etendre" (click)="vm.ouvrirAvis()">
+      {{ vm.aMonAvis() ? 'Modifier mon avis' : 'Ajouter mon avis' }}
+    </button>
+    @if (vm.groupe()?.role === 'admin') {
+      <button type="button" class="secondaire" (click)="vm.modifierFiche()">
+        Modifier la fiche
+      </button>
+    }
+  </footer>
+}

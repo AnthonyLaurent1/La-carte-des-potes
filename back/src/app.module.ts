@@ -6,8 +6,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdresseEntity } from './adresses/entities/adresse.entity.js';
 import { AvisEntity } from './avis/entities/avis.entity.js';
 import { GroupeEntity } from './groupes/entities/groupe.entity.js';
+import { InvitationEntity } from './groupes/entities/invitation.entity.js';
 import { MembreGroupeEntity } from './groupes/entities/membre-groupe.entity.js';
 import { UtilisateurEntity } from './utilisateurs/entities/utilisateur.entity.js';
+import { AdressesModule } from './adresses/adresses.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -27,11 +29,13 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         UtilisateurEntity,
         GroupeEntity,
         MembreGroupeEntity,
+        InvitationEntity,
         AdresseEntity,
         AvisEntity,
       ],
       synchronize: process.env.NODE_ENV !== 'production',
     }),
+    AdressesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

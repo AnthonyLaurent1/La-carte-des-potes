@@ -1,0 +1,71 @@
+:host {
+  display: contents;
+}
+.liste-adresses {
+  flex: 1;
+  padding-inline: 14px;
+  min-height: 0;
+  overflow: auto;
+}
+.adresse-liste {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 1px;
+  color: var(--encre);
+  background: #fff;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #edf0f1;
+}
+.adresse-liste:hover {
+  background: #f5f6f7;
+  border-radius: 10px;
+}
+.corps-adresse {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.corps-adresse strong {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.corps-adresse small {
+  font-size: 0.72rem;
+}
+.note-liste {
+  margin-left: auto;
+  font-size: 0.82rem;
+  font-weight: 850;
+}
+.extrait {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .liste-adresses {
+    padding-inline: 12px;
+  }
+  .adresse-liste {
+    padding: 10px 11px;
+    border: 0;
+    border-radius: 13px;
+    margin-bottom: 7px;
+    align-items: flex-start;
+  }
+  .extrait {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.76rem;
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+  }
+  .extrait i {
+    width: 22px;
+    height: 22px;
+  }
+}

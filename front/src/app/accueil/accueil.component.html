@@ -1,0 +1,120 @@
+<main class="application conexion">
+  <app-carte />
+  <section class="accueil surface">
+    <div class="identite">
+      <div class="pile d-accueil" aria-hidden="true">
+        <span class="avatar" style="--avatar: #ffd064">S</span>
+        <span class="avatar" style="--avatar: #a8d7f8">I</span>
+        <span class="avatar" style="--avatar: #b7e3a9">M</span>
+        <span class="avatar" style="--avatar: #efbde5">L</span>
+      </div>
+      <h1>La Carte des potes</h1>
+      <p>Les bonnes adresses testées par ton groupe.</p>
+    </div>
+
+    @if (vm.erreur()) {
+      <p class="erreur" role="alert">{{ vm.erreur() }}</p>
+    }
+    @if (vm.modeAuth(); as mode) {
+      <form class="formulaire accueil-form" (ngSubmit)="vm.authentifier()" #formAuth="ngForm">
+        <h2>{{ mode === 'inscription' ? 'Créer un compte' : 'Connexion' }}</h2>
+        @if (mode === 'inscription') {
+          <label
+            >Pseudo<input
+              name="pseudo"
+              [(ngModel)]="vm.connexion.pseudo"
+              autocomplete="nickname"
+              required
+              maxlength="60"
+          /></label>
+        }
+        <label
+          >E-mail<input
+            type="email"
+            name="email"
+            [(ngModel)]="vm.connexion.email"
+            autocomplete="email"
+            required
+            email
+        /></label>
+        <label
+          >Mot de passe<input
+            type="password"
+            name="motDePasse"
+            [(ngModel)]="vm.connexion.motDePasse"
+            [autocomplete]="mode === 'inscription' ? 'new-password' : 'current-password'"
+            required
+            minlength="12"
+            maxlength="128"
+        /></label>
+        @if (mode === 'inscription') {
+          <p class="aide">Au moins 12 caractères.</p>
+        }
+        <button class="primaire" type="submit" [disabled]="formAuth.invalid || vm.occupe()">
+          {{
+            vm.occupe()
+              ? 'Connexion…'
+              : mode === 'inscription'
+                ? 'Créer mon compte'
+                : 'Se connecter'
+          }}
+        </button>
+        <button class="lien" type="button" (click)="vm.changerModeAuth()">
+          {{ mode === 'inscription' ? 'J’ai déjà un compte' : 'Créer un compte' }}
+        </button>
+      </form>
+      <footer class="accueil-pied">
+        <button
+          class="lien"
+          type="button"
+          (click)="vm.modeAuth.set(null); vm.actionGroupe.set(null); vm.erreur.set('')"
+        >
+          Retour
+        </button>
+      </footer>
+    } @else if (vm.session()) {
+      <div class="accueil-form">
+        <app-actions-groupe />
+      </div>
+      <footer class="accueil-pied">
+        @if (vm.actionGroupe()) {
+          <button class="lien" type="button" (click)="vm.actionGroupe.set(null); vm.erreur.set('')">
+            Retour
+          </button>
+        }
+        <button type="button" class="lien" (click)="vm.deconnecter()">Se déconnecter</button>
+      </footer>
+    } @else {
+      <form
+        class="formulaire accueil-form"
+        (ngSubmit)="vm.demanderGroupe('rejoindre')"
+        #invitationAccueil="ngForm"
+      >
+        <label
+          >Code d’invitation
+          <input
+            name="code"
+            class="champ-code"
+            [(ngModel)]="vm.codeInvitation"
+            placeholder="Ton code d’invitation"
+            autocomplete="off"
+            maxlength="64"
+            required
+          />
+        </label>
+        <button type="submit" class="primaire" [disabled]="invitationAccueil.invalid">
+          Rejoindre mes potes
+        </button>
+      </form>
+      <footer class="accueil-pied">
+        <button class="secondaire" type="button" (click)="vm.demanderGroupe('creer')">
+          Créer un groupe
+        </button>
+        <button class="lien" type="button" (click)="vm.lancerConnexion()">
+          J’ai déjà un compte
+        </button>
+        <p>Privé : visible par les membres seulement.</p>
+      </footer>
+    }
+  </section>
+</main>

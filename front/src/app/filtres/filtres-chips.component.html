@@ -1,0 +1,26 @@
+<div class="options chips" aria-label="Filtres">
+  <button
+    class="contour"
+    type="button"
+    [class.actif]="!!vm.filtres().quartier"
+    (click)="vm.ouvrirFiltres()"
+  >
+    {{ vm.filtres().quartier || 'Quartier' }}
+  </button>
+  <button
+    class="contour"
+    type="button"
+    [class.actif]="vm.filtres().budgetMax !== undefined"
+    (click)="vm.ouvrirFiltres()"
+  >
+    {{ vm.filtres().budgetMax === undefined ? 'Budget' : vm.filtres().budgetMax + ' € max' }}
+  </button>
+  <button
+    class="contour"
+    type="button"
+    [class.actif]="!!vm.filtres().type"
+    (click)="vm.ouvrirFiltres()"
+  >
+    {{ vm.filtres().type ? vm.nomType(vm.filtres().type!) : 'Type' }}
+  </button>
+</div>

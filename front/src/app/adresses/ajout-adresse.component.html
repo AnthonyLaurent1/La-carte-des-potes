@@ -1,0 +1,154 @@
+<form class="form-panneau" (ngSubmit)="vm.enregistrerAdresse()" #formLieu="ngForm">
+  <div class="zone-panneau formulaire">
+    <div class="ligne">
+      <h1>{{ vm.lieuImporte() ? 'Ton avis' : 'Ajouter une adresse' }}</h1>
+      <button class="contour" type="button" (click)="vm.revenirListe()">Annuler</button>
+    </div>
+    @if (vm.erreur()) {
+      <p class="erreur" role="alert">{{ vm.erreur() }}</p>
+    }
+    @if (vm.adresseExistante(); as id) {
+      <button class="secondaire" type="button" (click)="vm.ouvrirFiche(id)">
+        Voir la fiche existante
+      </button>
+    }
+    @if (vm.lieuImporte(); as lieu) {
+      <div class="synthese lieu-importe">
+        <div>
+          <b>{{ lieu.nom }}</b>
+          <p class="sous-titre">
+            {{ vm.nomType(lieu.type) }} · {{ vm.formulaireAdresse.quartier }}
+          </p>
+          <p class="aide">{{ vm.formulaireAdresse.rue }}</p>
+          <p class="aide">{{ vm.formulaireAdresse.specialite }}</p>
+        </div>
+      </div>
+      <button class="contour" type="button" (click)="vm.trouverLieuSurCarte()">
+        Changer de lieu
+      </button>
+    } @else {
+      <button class="secondaire" type="button" (click)="vm.trouverLieuSurCarte()">
+        Trouver un lieu sur la carte
+      </button>
+      <label
+        >Nom<input
+          name="nom"
+          [(ngModel)]="vm.formulaireAdresse.nom"
+          placeholder="Chez Paulette"
+          required
+          maxlength="120"
+      /></label>
+      <div class="options grille-trois" role="group" aria-label="Type de lieu">
+        @for (type of vm.types; track type.id) {
+          <button
+            type="button"
+            class="contour"
+            [class.actif]="vm.formulaireAdresse.type === type.id"
+            [attr.aria-pressed]="vm.formulaireAdresse.type === type.id"
+            (click)="vm.formulaireAdresse.type = type.id"
+          >
+            {{ type.nom }}
+          </button>
+        }
+      </div>
+      <label
+        >Adresse<input
+          name="rue"
+          [(ngModel)]="vm.formulaireAdresse.rue"
+          (ngModelChange)="vm.modifierRue()"
+          placeholder="8 rue Oberkampf, 75011 Paris"
+          required
+          maxlength="200"
+      /></label>
+      <div class="ligne outils-adresse">
+        <button
+          class="contour"
+          type="button"
+          (click)="vm.rechercherAdresse()"
+          [disabled]="vm.occupe()"
+        >
+          Chercher l’adresse
+        </button>
+        <button class="lien" type="button" (click)="vm.placement.set(true)">
+          Placer sur la carte
+        </button>
+      </div>
+      @if (vm.point()) {
+        <p class="aide confirmation">Repère placé sur la carte</p>
+      }
+      @if (vm.resultatsGeo().length) {
+        <div class="suggestions" aria-label="Adresses trouvées">
+          @for (resultat of vm.resultatsGeo(); track $index) {
+            <button type="button" (click)="vm.choisirResultat(resultat)">
+              {{ resultat.libelle }}
+            </button>
+          }
+        </div>
+      }
+      <div class="champs-cote">
+        <label
+          >Quartier<input
+            name="quartier"
+            [(ngModel)]="vm.formulaireAdresse.quartier"
+            placeholder="Oberkampf"
+            required
+            maxlength="80"
+        /></label>
+        <label
+          >€ / pers.<input
+            name="budget"
+            type="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="vm.formulaireAdresse.budgetParPersonne"
+            placeholder="22"
+            required
+        /></label>
+      </div>
+      <label
+        >Spécialité<input
+          name="specialite"
+          [(ngModel)]="vm.formulaireAdresse.specialite"
+          placeholder="Gratin de ravioles"
+          required
+          maxlength="160"
+      /></label>
+    }
+    <div class="options grille-cinq" role="group" aria-label="Note sur cinq">
+      @for (note of vm.notes; track note) {
+        <button
+          type="button"
+          class="contour"
+          [class.actif]="vm.formulaireAdresse.note === note"
+          [attr.aria-pressed]="vm.formulaireAdresse.note === note"
+          (click)="vm.formulaireAdresse.note = note"
+        >
+          {{ note }}
+        </button>
+      }
+    </div>
+    <label
+      >Ton avis<textarea
+        name="commentaire"
+        [(ngModel)]="vm.formulaireAdresse.commentaire"
+        placeholder="Réconfortant, réserve le vendredi."
+        required
+        maxlength="280"
+        rows="2"
+      ></textarea>
+    </label>
+    <label class="cocher"
+      ><input name="testee" type="checkbox" [(ngModel)]="vm.formulaireAdresse.testee" /> J’ai testé
+      cette adresse</label
+    >
+  </div>
+  <footer class="pied-panneau">
+    <button
+      class="primaire"
+      type="submit"
+      [disabled]="formLieu.invalid || !vm.formulaireAdresse.testee || !vm.point() || vm.occupe()"
+    >
+      {{ vm.lieuImporte() ? 'Partager mon avis' : 'Ajouter à la carte' }}
+    </button>
+  </footer>
+</form>

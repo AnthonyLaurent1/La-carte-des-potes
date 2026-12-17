@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+.etat-route {
+  position: absolute;
+  z-index: 3;
+  left: 16px;
+  top: 16px;
+  padding: 14px;
+}
+.fermer-recherche-lieu {
+  position: absolute;
+  z-index: 4;
+  top: 16px;
+  left: 16px;
+}
+@media (max-width: 700px) {
+  .fermer-recherche-lieu {
+    left: 12px;
+    top: 14px;
+  }
+}

@@ -7,4 +7,10 @@ export class UtilisateurEntity {
 
   @Column('text')
   pseudo!: string;
+
+  @Column('text', { nullable: true, unique: true })
+  email!: string | null;
+
+  @Column('text', { nullable: true, select: false })
+  motDePasseHash!: string | null;
 }

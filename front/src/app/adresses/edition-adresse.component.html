@@ -1,0 +1,35 @@
+<form class="form-panneau" (ngSubmit)="vm.enregistrerFiche()" #edition="ngForm">
+  <div class="zone-panneau formulaire">
+    <button class="contour retour" type="button" (click)="vm.vue.set('fiche'); vm.erreur.set('')">
+      ← {{ vm.fiche()?.nom }}
+    </button>
+    <h1>Modifier la fiche</h1>
+    @if (vm.erreur()) {
+      <p class="erreur" role="alert">{{ vm.erreur() }}</p>
+    }
+    <label
+      >Nom<input name="nom" [(ngModel)]="vm.formulaireEdition.nom" required maxlength="120"
+    /></label>
+    <label
+      >Budget par personne<input
+        name="budget"
+        type="number"
+        min="0"
+        step="0.01"
+        [(ngModel)]="vm.formulaireEdition.budgetParPersonne"
+        required
+    /></label>
+    <label
+      >Spécialité<input
+        name="specialite"
+        [(ngModel)]="vm.formulaireEdition.specialite"
+        required
+        maxlength="160"
+    /></label>
+  </div>
+  <footer class="pied-panneau">
+    <button class="primaire" type="submit" [disabled]="edition.invalid || vm.occupe()">
+      Enregistrer
+    </button>
+  </footer>
+</form>

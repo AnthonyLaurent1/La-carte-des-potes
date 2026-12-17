@@ -1,0 +1,76 @@
+<div class="plan" aria-hidden="true">
+  <i class="parc parc-nord"></i><i class="parc parc-sud"></i><i class="canal"></i>
+</div>
+<div #support class="support" aria-label="Carte interactive des bonnes adresses"></div>
+@if (active() && !placement()) {
+  <div class="outils-carte">
+    <div class="ligne">
+      <button
+        class="contour"
+        type="button"
+        (click)="rechercheVilleAffichee.set(!rechercheVilleAffichee())"
+        [attr.aria-expanded]="rechercheVilleAffichee()"
+      >
+        Rechercher une ville
+      </button>
+      <button
+        class="contour"
+        type="button"
+        (click)="localiser()"
+        [disabled]="localisationEnCours()"
+      >
+        {{ localisationEnCours() ? 'Localisation…' : 'Ma position' }}
+      </button>
+    </div>
+    @if (rechercheVilleAffichee()) {
+      <div class="surface recherche-ville">
+        <form (ngSubmit)="chercherVille()">
+          <label
+            >Ville<input
+              name="ville"
+              [(ngModel)]="villeSaisie"
+              placeholder="Lyon, Marseille…"
+              autocomplete="off"
+          /></label>
+          <button
+            type="submit"
+            class="primaire"
+            [disabled]="chargementVilles() || villeSaisie.trim().length < 2"
+          >
+            Chercher
+          </button>
+        </form>
+        @if (messageVilles()) {
+          <p class="aide" role="status">{{ messageVilles() }}</p>
+        }
+        <div class="suggestions">
+          @for (ville of villes(); track $index) {
+            <button type="button" (click)="allerDansVille(ville)">
+              <strong>{{ ville.nom }}</strong> <small>{{ ville.description }}</small>
+            </button>
+          }
+        </div>
+      </div>
+    }
+    @if (statutPosition()) {
+      <p class="statut-carte" role="status">{{ statutPosition() }}</p>
+    }
+    @if (lieuxVisibles()) {
+      <button
+        [class.primaire]="rechercheLieu()"
+        [class.contour]="!rechercheLieu()"
+        type="button"
+        (click)="chercherLieux()"
+        [disabled]="chargementLieux()"
+      >
+        {{ chargementLieux() ? 'Recherche…' : 'Chercher des lieux ici' }}
+      </button>
+      <p class="statut-carte" role="status">{{ messageLieux() }}</p>
+    }
+  </div>
+}
+@if (tuilesIndisponibles() && active()) {
+  <div class="alerte-tuiles" role="status">
+    Fond de carte indisponible. Les repères restent accessibles.
+  </div>
+}

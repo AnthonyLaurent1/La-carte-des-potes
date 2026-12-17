@@ -54,7 +54,12 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "proxyConfig": "proxy.conf.json" },
+          "options": {
+            "proxyConfig": "proxy.conf.json",
+            "prebundle": {
+              "exclude": ["@carte-des-potes/shared"]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "front:build:production"

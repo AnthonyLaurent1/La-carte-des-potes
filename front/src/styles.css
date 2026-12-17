@@ -117,14 +117,20 @@ a { color: var(--lien); }
   .leaflet-bottom.leaflet-right { bottom: max(149px, calc(131px + env(safe-area-inset-bottom))); }
   .choix-point .leaflet-bottom.leaflet-right { bottom: 12px; }
 }
+.repere-etablissement {
+  display: block;
+  width: max-content;
+  max-width: min(15rem, 60vw);
+  translate: -50% -50%;
+}
 .repere-etablissement .repere-contenu {
-  display: grid;
-  place-items: center;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: var(--lieu-fond);
   color: var(--lieu-texte);
   border-color: var(--lieu-bord);
-  width: 25px;
   min-height: 25px;
-  padding: 0;
+  padding: 4px 8px;
   font-size: .73rem;
 }

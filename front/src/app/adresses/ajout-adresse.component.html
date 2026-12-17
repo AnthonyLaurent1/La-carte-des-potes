@@ -26,6 +26,17 @@
       <button class="contour" type="button" (click)="vm.trouverLieuSurCarte()">
         Changer de lieu
       </button>
+      <label>
+        Budget par personne en € (facultatif)
+        <input
+          name="budget"
+          type="number"
+          min="0"
+          step="0.01"
+          [(ngModel)]="vm.formulaireAdresse.budgetParPersonne"
+          placeholder="22"
+        />
+      </label>
     } @else {
       <button class="secondaire" type="button" (click)="vm.trouverLieuSurCarte()">
         Trouver un lieu sur la carte

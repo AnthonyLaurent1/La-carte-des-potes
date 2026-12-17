@@ -71,7 +71,11 @@
       <div class="etat vide">
         @if (vm.filtres().budgetMax !== undefined || vm.filtres().quartier || vm.filtres().type) {
           <strong>Aucune adresse trouvée</strong>
-          <p>Essaie un autre quartier ou élargis ton budget.</p>
+          @if (vm.filtres().budgetMax !== undefined) {
+            <p>Les adresses sans budget renseigné sont exclues de ce filtre.</p>
+          } @else {
+            <p>Essaie un autre quartier ou un autre type de lieu.</p>
+          }
           <button
             class="lien"
             type="button"

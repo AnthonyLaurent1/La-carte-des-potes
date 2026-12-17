@@ -253,20 +253,19 @@ export class CarteComponent {
 
     reperes.clearLayers();
     const identifiants = new Set(adresses.map((adresse) => adresse.osmId).filter(Boolean));
-    const lettres = { restaurant: 'R', bar: 'B', cafe: 'C' };
     for (const lieu of lieux) {
       if (identifiants.has(lieu.osmId)) continue;
 
       const contenu = document.createElement('span');
       contenu.className = 'repere-contenu';
-      contenu.textContent = lettres[lieu.type];
+      contenu.textContent = lieu.nom;
       const repere = leaflet
         .marker([lieu.coordonnees.latitude, lieu.coordonnees.longitude], {
           pane: 'lieuxPublics',
           icon: leaflet.divIcon({
             className: 'repere repere-etablissement',
             html: contenu,
-            iconSize: [27, 27],
+            iconSize: undefined,
           }),
           title: lieu.nom,
           alt: lieu.nom,

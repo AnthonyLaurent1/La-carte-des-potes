@@ -7,7 +7,9 @@
     [attr.inert]="vm.dialogue() ? '' : null"
     [placement]="vm.placement()"
     [rechercheLieu]="vm.rechercheLieu()"
-    [lieuxVisibles]="vm.rechercheLieu() || vm.vue() === 'liste'"
+    [lieuxVisibles]="
+      vm.rechercheLieu() || (vm.vue() === 'liste' && vm.filtres().budgetMax === undefined)
+    "
     (lieuChoisi)="vm.choisirLieu($event)"
     [nouveauRepere]="vm.point()"
     (adresseChoisie)="vm.selectionnerSurCarte($event)"

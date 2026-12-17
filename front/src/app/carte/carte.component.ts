@@ -281,7 +281,8 @@ export class CarteComponent {
   }
 
   private async initialiser(support: HTMLDivElement) {
-    const leaflet = await import('leaflet');
+    const module = await import('leaflet');
+    const leaflet = module.default ?? module;
     if (this.detruite || this.carte() || !this.active()) return;
 
     this.leaflet = leaflet;

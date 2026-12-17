@@ -26,9 +26,12 @@
             >{{ courant.nombreMembres }} {{ courant.nombreMembres === 1 ? 'pote' : 'potes' }}</small
           >
         </button>
-        @if (courant.role === 'admin') {
-          <button type="button" class="contour" (click)="vm.ouvrirInvitation()">Inviter</button>
-        }
+        <div class="actions-entete">
+          @if (courant.role === 'admin') {
+            <button type="button" class="contour" (click)="vm.ouvrirInvitation()">Inviter</button>
+          }
+          <app-bouton-theme />
+        </div>
       </div>
       <app-filtres-chips />
     </header>

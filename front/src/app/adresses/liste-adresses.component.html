@@ -12,16 +12,22 @@
         {{ vm.groupe()!.nombreMembres === 1 ? 'pote' : 'potes' }}</small
       >
     </button>
-    @if (vm.groupe()!.role === 'admin') {
-      <button type="button" class="contour" (click)="vm.ouvrirInvitation()">Inviter</button>
-    }
+    <div class="actions-entete">
+      @if (vm.groupe()!.role === 'admin') {
+        <button type="button" class="contour" (click)="vm.ouvrirInvitation()">Inviter</button>
+      }
+      <app-bouton-theme />
+    </div>
   </div>
   <app-filtres-chips />
 </div>
 <div class="mobile-entete-liste">
   <div class="ligne">
     <h1>{{ vm.adresses().length }} {{ vm.adresses().length === 1 ? 'adresse' : 'adresses' }}</h1>
-    <button type="button" class="contour" (click)="vm.listeMobile.set(false)">Voir la carte</button>
+    <div class="actions-entete">
+      <button type="button" class="contour" (click)="vm.listeMobile.set(false)">Voir la carte</button>
+      <app-bouton-theme />
+    </div>
   </div>
   <app-filtres-chips />
 </div>

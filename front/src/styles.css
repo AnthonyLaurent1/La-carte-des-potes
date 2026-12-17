@@ -3,8 +3,10 @@
 
 :root {
   font-family: 'Segoe UI', system-ui, sans-serif;
-  color: #1b2227;
-  background: #e7e9e3;
+  color: var(--encre);
+  background: var(--fond);
+  color-scheme: light;
+  --fond: #e7e9e3;
   font-synthesis: none;
   --encre: #1b2227;
   --gris: #555e65;
@@ -13,6 +15,48 @@
   --doux: #f0f1f2;
   --rouge: #bf3018;
   --rouge-fonce: #a42512;
+  --lien: #a42512;
+  --champ: #fdfdfd;
+  --survol: #dee2e4;
+  --focus: #286798;
+  --actif-fond: #1b2227;
+  --actif-texte: #fff;
+  --erreur-fond: #fff1ed;
+  --erreur-texte: #8d291b;
+  --succes: #285632;
+  --carte-route: #fff;
+  --carte-parc: #cce4bf;
+  --carte-eau: #acd4e8;
+  --lieu-fond: #e6f4ff;
+  --lieu-texte: #174e73;
+  --lieu-bord: #b7d8ed;
+}
+
+:root[data-theme='sombre'] {
+  color-scheme: dark;
+  --fond: #1b2429;
+  --encre: #f1f3f4;
+  --gris: #b9c3c9;
+  --papier: #222c33;
+  --ligne: #465761;
+  --doux: #303e47;
+  --rouge: #b83c29;
+  --rouge-fonce: #a83122;
+  --lien: #ffac9a;
+  --champ: #1b252c;
+  --survol: #3b4e59;
+  --focus: #8ecbfc;
+  --actif-fond: #d3e6ee;
+  --actif-texte: #19252b;
+  --erreur-fond: #482a29;
+  --erreur-texte: #ffd0c7;
+  --succes: #abdfb8;
+  --carte-route: #35434a;
+  --carte-parc: #293d33;
+  --carte-eau: #264859;
+  --lieu-fond: #23465d;
+  --lieu-texte: #d9efff;
+  --lieu-bord: #709cbb;
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-width: 290px; }
@@ -20,22 +64,35 @@ button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .48; cursor: default; }
 button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid #286798; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 h1, h2, h3, p, blockquote { margin: 0; }
-a { color: var(--rouge-fonce); }
+a { color: var(--lien); }
 .leaflet-tile-pane { filter: saturate(.72) contrast(.9) brightness(1.09); }
+:root[data-theme='sombre'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(.52) brightness(.88) contrast(.91);
+}
+:root[data-theme='sombre'] .leaflet-bar a,
+:root[data-theme='sombre'] .leaflet-control-attribution,
+:root[data-theme='sombre'] .leaflet-tooltip {
+  background: var(--papier);
+  color: var(--encre);
+  border-color: var(--ligne);
+}
+:root[data-theme='sombre'] .leaflet-bar a:hover { background: var(--survol); }
+:root[data-theme='sombre'] .leaflet-bar a.leaflet-disabled { color: var(--gris); }
+:root[data-theme='sombre'] .leaflet-control-attribution a { color: var(--focus); }
 .leaflet-container.placement-actif { cursor: crosshair; }
 .leaflet-control-attribution { font-size: .68rem; }
 .repere { display: grid; place-items: center; background: transparent; border: 0; }
 .repere-contenu {
   display: inline-flex; gap: 5px; align-items: center;
-  background: #fff; color: var(--encre); border: 1px solid #e6e9e9; border-radius: 30px;
+  background: var(--papier); color: var(--encre); border: 1px solid var(--ligne); border-radius: 30px;
   padding: 4px 9px 4px 5px; min-height: 31px; white-space: nowrap;
   font: 800 .82rem 'Segoe UI', system-ui, sans-serif; box-shadow: 0 2px 6px #1724253b;
 }
 .repere-contenu > span:last-child { overflow: hidden; text-overflow: ellipsis; max-width: 154px; }
-.repere-avatar { display: grid; place-items: center; border-radius: 50%; width: 21px; height: 21px; color: var(--encre); font-size: .66rem; }
-.repere-selectionne .repere-contenu { color: #fff; background: var(--encre); border-color: #30383f; }
+.repere-avatar { display: grid; place-items: center; border-radius: 50%; width: 21px; height: 21px; color: #1b2227; font-size: .66rem; }
+.repere-selectionne .repere-contenu { color: var(--actif-texte); background: var(--actif-fond); border-color: var(--actif-fond); }
 .repere-brouillon .repere-contenu { background: var(--rouge); color: #fff; padding-inline: 14px; }
 @media (max-width: 700px) {
   .leaflet-bottom.leaflet-right { bottom: max(149px, calc(131px + env(safe-area-inset-bottom))); }
@@ -44,9 +101,9 @@ a { color: var(--rouge-fonce); }
 .repere-etablissement .repere-contenu {
   display: grid;
   place-items: center;
-  background: #e6f4ff;
-  color: #174e73;
-  border-color: #b7d8ed;
+  background: var(--lieu-fond);
+  color: var(--lieu-texte);
+  border-color: var(--lieu-bord);
   width: 25px;
   min-height: 25px;
   padding: 0;

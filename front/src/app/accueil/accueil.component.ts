@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { BoutonThemeComponent } from '../theme/bouton-theme.component';
 import { CarnetService } from '../core/carnet.service';
 import { FormsModule } from '@angular/forms';
 import { CarteComponent } from '../carte/carte.component';
@@ -6,7 +7,7 @@ import { ActionsGroupeComponent } from '../groupes/actions-groupe.component';
 
 @Component({
   selector: 'app-accueil',
-  imports: [FormsModule, CarteComponent, ActionsGroupeComponent],
+  imports: [FormsModule, CarteComponent, ActionsGroupeComponent, BoutonThemeComponent],
   templateUrl: './accueil.component.html',
   styleUrl: './accueil.component.css',
 })

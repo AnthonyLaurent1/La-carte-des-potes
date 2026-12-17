@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { BoutonThemeComponent } from '../theme/bouton-theme.component';
 import { CarnetService } from '../core/carnet.service';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -22,6 +23,7 @@ import { AvisAdresseComponent } from '../adresses/avis-adresse.component';
     AjoutAdresseComponent,
     EditionAdresseComponent,
     AvisAdresseComponent,
+    BoutonThemeComponent,
   ],
   templateUrl: './carte-groupe.component.html',
   styleUrl: './carte-groupe.component.css',

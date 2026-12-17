@@ -14,13 +14,13 @@
   gap: 9px;
   padding: 10px 1px;
   color: var(--encre);
-  background: #fff;
+  background: var(--papier);
   text-align: left;
   border: 0;
-  border-bottom: 1px solid #edf0f1;
+  border-bottom: 1px solid var(--ligne);
 }
 .adresse-liste:hover {
-  background: #f5f6f7;
+  background: var(--doux);
   border-radius: 10px;
 }
 .corps-adresse {

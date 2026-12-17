@@ -112,7 +112,7 @@
   .carte-pioche {
     align-self: center;
     width: 100%;
-    background: #fff;
+    background: var(--papier);
     color: var(--encre);
     border-radius: 20px;
     padding: 23px 15px;
@@ -121,7 +121,7 @@
     flex-direction: column-reverse;
   }
   .actions-pioche .primaire {
-    background: #fff;
+    background: var(--papier);
     color: var(--encre);
   }
   .actions-pioche .secondaire {

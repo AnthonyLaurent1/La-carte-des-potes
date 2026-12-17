@@ -113,13 +113,6 @@ Vérifie le site en créant un compte et un groupe, puis recharge le lien du gro
 | [`back/`](back/) | API NestJS, validation des entrées, authentification et TypeORM avec SQLite en local et PostgreSQL en production. |
 | [`shared/`](shared/) | DTO, presenters et fonctions TypeScript utilisés par les deux applications. |
 
-### Exemples TypeScript pour le barème
-
-- [Types de lieux et DTO d’adresse](shared/src/dto/adresse.dto.ts) avec des littéraux, des interfaces et les types utilitaires `Pick`, `Omit` et `Partial`.
-- [`estSessionDto`](shared/src/guards/session.guard.ts) part d’une valeur `unknown` et vérifie le jeton et le profil public avant de les utiliser. Le front applique ce garde au stockage de session et à la réponse de connexion.
-- [`grouperPar<Element, Cle>`](shared/src/utils/grouper-par.ts) produit une `Map<Cle, Element[]>`. Le back s’en sert pour regrouper les [avis par adresse](back/src/adresses/adresses.service.ts) et les [membres par groupe](back/src/groupes/groupes.service.ts).
-- Les TSDoc documentent le garde, le générique et les principaux [presenters](shared/src/presenters/), notamment les données d’entrée et les champs publics renvoyés.
-
 ## Vérification
 
 ```sh

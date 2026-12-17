@@ -41,6 +41,22 @@ interface ResultatsPhoton {
   }[];
 }
 
+interface ElementOverpass {
+  type: 'node' | 'way' | 'relation';
+  id: number;
+  lat?: number;
+  lon?: number;
+  center?: { lat: number; lon: number };
+  tags?: Record<string, string>;
+}
+
+interface ResultatsOverpass {
+  elements: ElementOverpass[];
+  remark?: string;
+}
+
+const PREFIXES_OSM = { node: 'N', way: 'W', relation: 'R' } as const;
+
 @Injectable({ providedIn: 'root' })
 export class RechercheCarteService {
   private readonly http = inject(HttpClient);
@@ -77,6 +93,78 @@ export class RechercheCarteService {
   }
 
   async etablissements(centre: CoordonneesDto, rayon: number): Promise<LieuCarte[]> {
+    try {
+      return await this.etablissementsOverpass(centre, rayon);
+    } catch {
+      return this.etablissementsPhoton(centre, rayon);
+    }
+  }
+
+  private async etablissementsOverpass(
+    centre: CoordonneesDto,
+    rayon: number,
+  ): Promise<LieuCarte[]> {
+    const metres = Math.round(rayon * 1000);
+    const zone = [metres, centre.latitude.toFixed(5), centre.longitude.toFixed(5)].join(',');
+    const requete =
+      '[out:json][timeout:7];' +
+      'nwr["amenity"~"^(restaurant|fast_food|bar|cafe)$"]["name"](around:' +
+      zone +
+      ');out center;';
+    const params = new HttpParams().set('data', requete);
+    const data = await firstValueFrom(
+      this.http.get<ResultatsOverpass>('https://overpass.nextgis.com/api/interpreter', {
+        params,
+        timeout: 8500,
+      }),
+    );
+    if (data.remark || !Array.isArray(data.elements)) {
+      throw new Error('Résultats Overpass incomplets.');
+    }
+
+    return data.elements.flatMap(({ id, type, lat, lon, center, tags }) => {
+      const nom = tags?.['name:fr']?.trim() || tags?.['name']?.trim();
+      const categorie = tags?.['amenity'];
+      const latitude = center?.lat ?? lat;
+      const longitude = center?.lon ?? lon;
+      if (
+        !nom ||
+        !tags ||
+        (categorie !== 'restaurant' &&
+          categorie !== 'fast_food' &&
+          categorie !== 'bar' &&
+          categorie !== 'cafe') ||
+        typeof latitude !== 'number' ||
+        typeof longitude !== 'number' ||
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude)
+      ) {
+        return [];
+      }
+
+      const rue = [tags['addr:housenumber'], tags['addr:street'] ?? tags['addr:place']]
+        .filter(Boolean)
+        .join(' ');
+      const ville = tags['addr:city'];
+      return [
+        {
+          osmId: PREFIXES_OSM[type] + id,
+          nom,
+          type: categorie === 'fast_food' ? 'restaurant' : categorie,
+          rue: [rue, ville].filter(Boolean).join(', ') || undefined,
+          quartier:
+            tags['addr:neighbourhood'] ?? tags['addr:suburb'] ?? tags['addr:district'] ?? ville,
+          specialite: tags['cuisine']?.replaceAll('_', ' ').replaceAll(';', ', '),
+          coordonnees: { latitude, longitude },
+        },
+      ];
+    });
+  }
+
+  private async etablissementsPhoton(
+    centre: CoordonneesDto,
+    rayon: number,
+  ): Promise<LieuCarte[]> {
     const params = new HttpParams({
       fromObject: {
         lat: centre.latitude.toFixed(5),

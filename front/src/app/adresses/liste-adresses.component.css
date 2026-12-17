@@ -1,6 +1,10 @@
 :host {
   display: contents;
 }
+.vues-adresses {
+  padding: 2px 14px 8px;
+}
+
 .liste-adresses {
   flex: 1;
   padding-inline: 14px;
@@ -46,7 +50,11 @@
 }
 
 @media (max-width: 700px) {
-  .liste-adresses {
+  .vues-adresses {
+  padding: 2px 14px 8px;
+}
+
+.liste-adresses {
     padding-inline: 12px;
   }
   .adresse-liste {

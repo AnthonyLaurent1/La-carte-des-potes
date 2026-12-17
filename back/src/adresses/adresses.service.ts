@@ -67,6 +67,8 @@ export class AdressesService {
 
     return this.dataSource.transaction(async manager => {
       const adresse = await this.adresses.creer(groupeId, lieu, manager);
+      if (!premierAvis) return presenterDetailAdresse(adresse, []);
+
       const avis = await this.avis.enregistrer(
         adresse.id,
         membre.utilisateurId,

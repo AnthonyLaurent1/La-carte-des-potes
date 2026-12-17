@@ -22,7 +22,8 @@ export interface AdresseDto {
 }
 
 export type CreerAdresseDto = Omit<AdresseDto, 'id' | 'groupeId'> & {
-  premierAvis: EnregistrerAvisDto;
+  /** À fournir pour une adresse déjà testée. Une adresse sans avis reste à tester. */
+  premierAvis?: EnregistrerAvisDto;
   osmId?: string;
 };
 

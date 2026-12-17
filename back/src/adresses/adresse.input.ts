@@ -75,11 +75,11 @@ export class CreerAdresseInput implements CreerAdresseDto {
   @Type(() => CoordonneesInput)
   coordonnees!: CoordonneesInput;
 
-  @IsDefined()
+  @ValidateIf((_objet, valeur) => valeur !== undefined)
   @IsObject()
   @ValidateNested()
   @Type(() => EnregistrerAvisInput)
-  premierAvis!: EnregistrerAvisInput;
+  premierAvis?: EnregistrerAvisInput;
 }
 
 export class ModifierAdresseInput

@@ -1,7 +1,7 @@
-<form class="form-panneau" (ngSubmit)="vm.enregistrerAdresse()" #formLieu="ngForm">
+<form class="form-panneau" (ngSubmit)="vm.enregistrerAdresse(aTester())" #formLieu="ngForm">
   <div class="zone-panneau formulaire">
     <div class="ligne">
-      <h1>{{ vm.lieuImporte() ? 'Ton avis' : 'Ajouter une adresse' }}</h1>
+      <h1>Ajouter une adresse</h1>
       <button class="contour" type="button" (click)="vm.revenirListe()">Annuler</button>
     </div>
     @if (vm.erreur()) {
@@ -113,7 +113,7 @@
             step="0.01"
             [(ngModel)]="vm.formulaireAdresse.budgetParPersonne"
             placeholder="22"
-            required
+            [required]="!aTester()"
         /></label>
       </div>
       <label
@@ -121,45 +121,75 @@
           name="specialite"
           [(ngModel)]="vm.formulaireAdresse.specialite"
           placeholder="Gratin de ravioles"
-          required
+          [required]="!aTester()"
           maxlength="160"
       /></label>
     }
-    <div class="options grille-cinq" role="group" aria-label="Note sur cinq">
-      @for (note of vm.notes; track note) {
-        <button
-          type="button"
-          class="contour"
-          [class.actif]="vm.formulaireAdresse.note === note"
-          [attr.aria-pressed]="vm.formulaireAdresse.note === note"
-          (click)="vm.formulaireAdresse.note = note"
-        >
-          {{ note }}
-        </button>
-      }
+    <div class="options" role="group" aria-label="Statut de la visite">
+      <button
+        type="button"
+        class="contour"
+        [class.actif]="aTester()"
+        [attr.aria-pressed]="aTester()"
+        (click)="aTester.set(true)"
+      >
+        À tester
+      </button>
+      <button
+        type="button"
+        class="contour"
+        [class.actif]="!aTester()"
+        [attr.aria-pressed]="!aTester()"
+        (click)="aTester.set(false)"
+      >
+        Déjà testé
+      </button>
     </div>
-    <label
-      >Ton avis<textarea
-        name="commentaire"
-        [(ngModel)]="vm.formulaireAdresse.commentaire"
-        placeholder="Réconfortant, réserve le vendredi."
-        required
-        maxlength="280"
-        rows="2"
-      ></textarea>
-    </label>
-    <label class="cocher"
-      ><input name="testee" type="checkbox" [(ngModel)]="vm.formulaireAdresse.testee" /> J’ai testé
-      cette adresse</label
-    >
+    @if (aTester()) {
+      <p class="aide">Enregistre l’adresse pour le groupe. Tu pourras l’évaluer depuis sa fiche après ta visite.</p>
+    } @else {
+      <div class="options grille-cinq" role="group" aria-label="Note sur cinq">
+        @for (note of vm.notes; track note) {
+          <button
+            type="button"
+            class="contour"
+            [class.actif]="vm.formulaireAdresse.note === note"
+            [attr.aria-pressed]="vm.formulaireAdresse.note === note"
+            (click)="vm.formulaireAdresse.note = note"
+          >
+            {{ note }}
+          </button>
+        }
+      </div>
+      <label
+        >Ton avis<textarea
+          name="commentaire"
+          [(ngModel)]="vm.formulaireAdresse.commentaire"
+          placeholder="Réconfortant, réserve le vendredi."
+          required
+          maxlength="280"
+          rows="2"
+        ></textarea>
+      </label>
+      <label class="cocher"
+        ><input name="testee" type="checkbox" [(ngModel)]="vm.formulaireAdresse.testee" /> J’ai testé
+        cette adresse</label
+      >
+    }
   </div>
   <footer class="pied-panneau">
     <button
       class="primaire"
       type="submit"
-      [disabled]="formLieu.invalid || !vm.formulaireAdresse.testee || !vm.point() || vm.occupe()"
+      [disabled]="
+        formLieu.invalid || (!aTester() && !vm.formulaireAdresse.testee) || !vm.point() || vm.occupe()
+      "
     >
-      {{ vm.lieuImporte() ? 'Partager mon avis' : 'Ajouter à la carte' }}
+      @if (aTester()) {
+        Enregistrer à tester
+      } @else {
+        {{ vm.lieuImporte() ? 'Partager mon avis' : 'Ajouter à la carte' }}
+      }
     </button>
   </footer>
 </form>

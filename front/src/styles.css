@@ -112,6 +112,16 @@ a { color: var(--lien); }
 .repere-contenu > span:last-child { overflow: hidden; text-overflow: ellipsis; max-width: 154px; }
 .repere-avatar { display: grid; place-items: center; border-radius: 50%; width: 21px; height: 21px; color: #1b2227; font-size: .66rem; }
 .repere-selectionne .repere-contenu { color: var(--actif-texte); background: var(--actif-fond); border-color: var(--actif-fond); }
+@media (prefers-reduced-motion: no-preference) {
+  .repere-selectionne .repere-contenu {
+    animation: souligner-repere 400ms ease-out;
+  }
+}
+@keyframes souligner-repere {
+  0% { transform: scale(.92); }
+  55% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
 .repere-brouillon .repere-contenu { background: var(--rouge); color: #fff; padding-inline: 14px; }
 @media (max-width: 700px) {
   .leaflet-bottom.leaflet-right { bottom: max(149px, calc(131px + env(safe-area-inset-bottom))); }

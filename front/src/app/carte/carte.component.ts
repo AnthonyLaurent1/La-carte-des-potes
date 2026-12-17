@@ -42,6 +42,7 @@ export class CarteComponent {
   readonly adresses = input<ResumeAdresseDto[]>([]);
   readonly membres = input<UtilisateurPublicDto[]>([]);
   readonly selection = input<string | null>(null);
+  readonly recentrageListe = input<ResumeAdresseDto | null>(null);
   readonly placement = input(false);
   readonly rechercheLieu = input(false);
   readonly lieuxVisibles = input(false);
@@ -75,6 +76,7 @@ export class CarteComponent {
   private recentrerSurGroupe = true;
   private versionVue = 0;
   private derniereEmprise = '';
+  private dernierRecentrage: ResumeAdresseDto | null = null;
   private detruite = false;
 
   constructor() {
@@ -90,8 +92,13 @@ export class CarteComponent {
       const selection = this.selection();
       const point = this.nouveauRepere();
       const placement = this.placement();
+      const recentrage = this.recentrageListe();
       if (carte && this.active()) {
-        this.dessiner(carte, adresses, membres, selection, point, placement);
+        this.dessiner(carte, adresses, membres, selection, point, placement, !!recentrage);
+        if (recentrage && recentrage !== this.dernierRecentrage) {
+          this.centrerDepuisListe(carte, recentrage.coordonnees);
+        }
+        this.dernierRecentrage = recentrage;
       }
     });
 
@@ -275,7 +282,7 @@ export class CarteComponent {
         .addTo(reperes);
       repere
         .getElement()
-        ?.setAttribute('aria-label', 'Donner un avis sur ' + lieu.nom + ' · ' + nomType(lieu.type));
+        ?.setAttribute('aria-label', 'Ouvrir ' + lieu.nom + ' · ' + nomType(lieu.type));
     }
   }
 
@@ -306,6 +313,20 @@ export class CarteComponent {
     this.localiser();
   }
 
+  private centrerDepuisListe(carte: Map, coordonnees: CoordonneesDto) {
+    const { x: largeur, y: hauteur } = carte.getSize();
+    const panneau = Math.min(356, Math.max(290, largeur * 0.42)) + 14;
+    const decalage = this.leaflet!.point(largeur > 700 ? panneau / 2 : 0, largeur > 700 ? 0 : -hauteur / 4);
+    const zoom = Math.max(carte.getZoom(), 14);
+    const point = carte.project([coordonnees.latitude, coordonnees.longitude], zoom);
+    const centre = carte.unproject(point.subtract(decalage), zoom);
+    const reduireAnimations = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    this.versionVue++;
+    this.recentrerSurGroupe = false;
+    carte.flyTo(centre, zoom, { animate: !reduireAnimations, duration: 0.45 });
+  }
+
   private dessiner(
     carte: Map,
     adresses: ResumeAdresseDto[],
@@ -313,6 +334,7 @@ export class CarteComponent {
     selection: string | null,
     point: CoordonneesDto | null,
     placement: boolean,
+    recentrage: boolean,
   ) {
     const leaflet = this.leaflet!;
     const reperes = this.reperes!;
@@ -333,22 +355,22 @@ export class CarteComponent {
         pastille.textContent = initiale(auteur);
         contenu.append(pastille);
       }
+      const selectionnee = selection === adresse.id;
       const libelle = document.createElement('span');
-      libelle.textContent =
-        selection === adresse.id
-          ? `${adresse.nom} · ${noteFormatee(adresse.noteMoyenne)}`
-          : noteFormatee(adresse.noteMoyenne);
+      const statut = adresse.nombreAvis ? noteFormatee(adresse.noteMoyenne) : 'À tester';
+      libelle.textContent = selectionnee ? `${adresse.nom} · ${statut}` : statut;
       contenu.append(libelle);
       const marqueur = leaflet
         .marker([adresse.coordonnees.latitude, adresse.coordonnees.longitude], {
           icon: leaflet.divIcon({
-            className: 'repere ' + (selection === adresse.id ? 'repere-selectionne' : ''),
+            className: 'repere ' + (selectionnee ? 'repere-selectionne' : ''),
             html: contenu,
-            iconSize: selection === adresse.id ? [174, 34] : [63, 34],
+            iconSize: selectionnee ? [174, 34] : [70, 34],
           }),
           title: adresse.nom,
           alt: adresse.nom,
           riseOnHover: true,
+          zIndexOffset: selectionnee ? 1000 : 0,
         })
         .on('click', () => this.adresseChoisie.emit(adresse.id))
         .addTo(reperes);
@@ -356,7 +378,7 @@ export class CarteComponent {
     }
 
     const emprise = JSON.stringify(adresses.map(({ coordonnees }) => coordonnees));
-    if (adresses.length && emprise !== this.derniereEmprise && !point && this.recentrerSurGroupe) {
+    if (adresses.length && emprise !== this.derniereEmprise && !point && !recentrage && this.recentrerSurGroupe) {
       const limites = leaflet.latLngBounds(
         adresses.map(
           ({ coordonnees }) => [coordonnees.latitude, coordonnees.longitude] as [number, number],
@@ -388,7 +410,7 @@ export class CarteComponent {
         paddingBottomRight: [58, 155],
         animate: false,
       });
-    } else {
+    } else if (!recentrage) {
       const lieu = adresses.find((adresse) => adresse.id === selection);
       if (lieu) {
         carte.panInside([lieu.coordonnees.latitude, lieu.coordonnees.longitude], {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CarnetService } from '../core/carnet.service';
 import { FormsModule } from '@angular/forms';
 
@@ -10,4 +10,5 @@ import { FormsModule } from '@angular/forms';
 })
 export class AjoutAdresseComponent {
   readonly vm = inject(CarnetService);
+  readonly aTester = signal(false);
 }

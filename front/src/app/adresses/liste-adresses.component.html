@@ -31,6 +31,26 @@
   </div>
   <app-filtres-chips />
 </div>
+<div class="vues-adresses options" role="group" aria-label="Adresses à afficher">
+  <button
+    class="contour"
+    type="button"
+    [class.actif]="!vm.afficherATester()"
+    [attr.aria-pressed]="!vm.afficherATester()"
+    (click)="vm.afficherATester.set(false)"
+  >
+    Toutes
+  </button>
+  <button
+    class="contour"
+    type="button"
+    [class.actif]="vm.afficherATester()"
+    [attr.aria-pressed]="vm.afficherATester()"
+    (click)="vm.afficherATester.set(true)"
+  >
+    À tester ({{ vm.adressesATester().length }})
+  </button>
+</div>
 <div class="liste-adresses">
   @if (vm.chargement()) {
     <p class="etat" role="status">Recherche des adresses…</p>
@@ -38,8 +58,8 @@
     <p class="erreur" role="alert">{{ vm.erreurListe() }}</p>
     <button type="button" class="contour" (click)="vm.chargerAdresses()">Réessayer</button>
   } @else {
-    @for (adresse of vm.adresses(); track adresse.id) {
-      <button class="adresse-liste" type="button" (click)="vm.ouvrirFiche(adresse.id)">
+    @for (adresse of vm.adressesAffichees(); track adresse.id) {
+      <button class="adresse-liste" type="button" (click)="vm.ouvrirDepuisListe(adresse)">
         @if (adresse.recommandation; as reco) {
           <span
             class="avatar avatar-liste bureau-avatar"
@@ -63,9 +83,11 @@
             >
           }
         </span>
-        <span class="note-liste" aria-label="Note moyenne">{{
-          vm.noteFormatee(adresse.noteMoyenne)
-        }}</span>
+        @if (adresse.nombreAvis) {
+          <span class="note-liste" aria-label="Note moyenne">{{ vm.noteFormatee(adresse.noteMoyenne) }}</span>
+        } @else {
+          <span class="pastille-a-tester">À tester</span>
+        }
       </button>
     } @empty {
       <div class="etat vide">
@@ -83,9 +105,12 @@
           >
             Réinitialiser les filtres
           </button>
+        } @else if (vm.afficherATester()) {
+          <strong>Aucune adresse à tester</strong>
+          <p>Choisis un lieu sur la carte pour l’enregistrer.</p>
         } @else {
           <strong>La carte est encore vide</strong>
-          <p>Ajoute une première adresse testée par le groupe.</p>
+          <p>Ajoute une première adresse pour le groupe.</p>
         }
       </div>
     }
@@ -97,7 +122,8 @@
       <span
         ><strong>{{ adresse.nom }}</strong
         ><small
-          >{{ vm.noteFormatee(adresse.noteMoyenne) }}/5 · {{ adresse.quartier }} ·
+          >{{ adresse.nombreAvis ? vm.noteFormatee(adresse.noteMoyenne) + '/5' : 'À tester' }} ·
+          {{ adresse.quartier }} ·
           {{ vm.libelleBudget(adresse.budgetParPersonne) }}</small
         ></span
       >
@@ -125,14 +151,16 @@
   }
 </div>
 <footer class="pied-panneau ligne">
-  <button
-    class="primaire etendre"
-    type="button"
-    (click)="vm.tirerAdresse()"
-    [disabled]="vm.chargement() || !vm.adresses().length"
-  >
-    On pioche ?
-  </button>
+  @if (!vm.afficherATester()) {
+    <button
+      class="primaire etendre"
+      type="button"
+      (click)="vm.tirerAdresse()"
+      [disabled]="vm.chargement() || !vm.adressesTestees().length"
+    >
+      On pioche ?
+    </button>
+  }
   <button class="secondaire bouton-liste" type="button" (click)="vm.listeMobile.set(true)">
     Liste
   </button>

@@ -32,6 +32,10 @@
   gap: 2px;
   font-size: 0.76rem;
 }
+.synthese .statut-a-tester {
+  justify-items: start;
+  gap: 5px;
+}
 .avis-liste {
   display: grid;
   gap: 9px;

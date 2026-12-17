@@ -34,6 +34,8 @@ export class CarnetService {
   readonly selection = signal<string | null>(null);
   readonly vue = signal<Vue>('liste');
   readonly listeMobile = signal(false);
+  readonly afficherATester = signal(false);
+  readonly recentrageListe = signal<ResumeAdresseDto | null>(null);
   readonly dialogue = signal<Dialogue>(null);
   readonly groupeMembres = signal<{ groupe: GroupeMembreDto; retourGroupes: boolean } | null>(null);
   readonly invitation = signal<InvitationDto | null>(null);
@@ -59,9 +61,15 @@ export class CarnetService {
   readonly initiale = initiale;
   readonly nomType = nomType;
   readonly noteFormatee = noteFormatee;
-  readonly selectionnee = computed(
-    () => this.adresses().find((adresse) => adresse.id === this.selection()) ?? this.adresses()[0],
+  readonly adressesATester = computed(() => this.adresses().filter(({ nombreAvis }) => nombreAvis === 0));
+  readonly adressesTestees = computed(() => this.adresses().filter(({ nombreAvis }) => nombreAvis > 0));
+  readonly adressesAffichees = computed(() =>
+    this.afficherATester() ? this.adressesATester() : this.adresses(),
   );
+  readonly selectionnee = computed(() => {
+    const adresses = this.adressesAffichees();
+    return adresses.find((adresse) => adresse.id === this.selection()) ?? adresses[0];
+  });
   readonly lienItineraire = computed(() => {
     const lieu = this.fiche();
     if (!lieu) return '';
@@ -182,6 +190,7 @@ export class CarnetService {
     this.adresses.set([]);
     this.quartiers.set([]);
     this.listeMobile.set(false);
+    this.afficherATester.set(false);
     this.revenirListe();
     if (naviguer) await this.routeur.navigate(['/groupes', groupe.id]);
     await this.chargerAdresses();
@@ -253,9 +262,15 @@ export class CarnetService {
     }
   }
 
+  ouvrirDepuisListe(adresse: ResumeAdresseDto) {
+    this.recentrageListe.set(adresse);
+    return this.ouvrirFiche(adresse.id);
+  }
+
   selectionnerSurCarte(id: string) {
     if (!this.placement() && !this.occupe() && this.vue() === 'liste') {
-      void this.ouvrirFiche(id, true);
+      const adresse = this.adresses().find((lieu) => lieu.id === id);
+      void this.ouvrirFiche(id, !!adresse?.nombreAvis);
     }
   }
 
@@ -263,6 +278,7 @@ export class CarnetService {
     this.ficheCourante++;
     this.vue.set('liste');
     this.selection.set(null);
+    this.recentrageListe.set(null);
     this.fiche.set(null);
     this.point.set(null);
     this.placement.set(false);
@@ -336,7 +352,7 @@ export class CarnetService {
   }
 
   tirerAdresse() {
-    const adresses = this.adresses();
+    const adresses = this.adressesTestees();
     if (!adresses.length) return;
     const choix =
       adresses.length > 1
@@ -370,7 +386,7 @@ export class CarnetService {
       const [existante] = await this.api.adresses(groupe.id, { osmId: lieu.osmId });
       if (this.groupe()?.id !== groupe.id) return;
       if (existante) {
-        await this.ouvrirFiche(existante.id, true);
+        await this.ouvrirFiche(existante.id, existante.nombreAvis > 0);
         return;
       }
 
@@ -439,7 +455,7 @@ export class CarnetService {
     this.erreur.set('');
   }
 
-  async enregistrerAdresse() {
+  async enregistrerAdresse(aTester = false) {
     const groupe = this.groupe();
     const point = this.point();
     const { testee, note, commentaire, ...adresse } = this.formulaireAdresse;
@@ -448,10 +464,12 @@ export class CarnetService {
     if (
       !groupe ||
       !point ||
-      !testee ||
-      (adresse.budgetParPersonne === null && !this.lieuImporte())
+      (!aTester && (!testee || (adresse.budgetParPersonne === null && !this.lieuImporte())))
     ) {
-      this.erreur.set('Place le repère et confirme que tu as testé cette adresse.');
+      this.erreur.set(
+        aTester ? 'Place le repère pour enregistrer cette adresse.' :
+          'Place le repère et confirme que tu as testé cette adresse.',
+      );
       return;
     }
 
@@ -461,9 +479,10 @@ export class CarnetService {
       try {
         fiche = await this.api.creerAdresse(groupe.id, {
           ...adresse,
+          specialite: adresse.specialite.trim() || 'Spécialité non renseignée',
           ...(osmId ? { osmId } : {}),
           coordonnees: point,
-          premierAvis: { note, commentaire },
+          ...(aTester ? {} : { premierAvis: { note, commentaire } }),
         });
       } catch (erreur) {
         if (
@@ -475,6 +494,7 @@ export class CarnetService {
         }
         throw erreur;
       }
+      if (this.groupe()?.id !== groupe.id) return;
       this.quartiers.update((quartiers) => [...new Set([...quartiers, fiche.quartier])].sort());
       await this.ouvrirFiche(fiche.id);
       await this.chargerAdresses();

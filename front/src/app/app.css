@@ -295,6 +295,19 @@ p.confirmation {
 .ajouter-plus {
   display: none;
 }
+.pastille-a-tester {
+  flex: none;
+  padding: 3px 8px;
+  background: var(--lieu-fond);
+  border: 1px solid var(--lieu-bord);
+  color: var(--lieu-texte);
+  border-radius: 99px;
+  font-size: .73rem;
+  font-weight: 720;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
 .nom-groupe {
   display: flex;
   align-items: center;
@@ -456,6 +469,7 @@ p.confirmation {
   .bureau-entete,
   .bureau-avatar,
   .mobile-carte .liste-adresses,
+  .mobile-carte .vues-adresses,
   .liste-mobile .apercu-mobile {
     display: none;
   }

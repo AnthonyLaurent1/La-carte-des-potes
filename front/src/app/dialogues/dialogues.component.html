@@ -178,8 +178,8 @@
           @if (vm.pioche(); as adresse) {
             <div class="ligne pioche-entete">
               <p>
-                Pioché parmi {{ vm.adresses().length }}
-                {{ vm.adresses().length === 1 ? 'adresse' : 'adresses' }}
+                Pioché parmi {{ vm.adressesTestees().length }}
+                {{ vm.adressesTestees().length === 1 ? 'adresse' : 'adresses' }}
                 @if (vm.filtres().budgetMax !== undefined) {
                   · {{ vm.filtres().budgetMax }} € max
                 }

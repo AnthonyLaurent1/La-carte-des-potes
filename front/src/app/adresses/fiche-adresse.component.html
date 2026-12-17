@@ -19,11 +19,18 @@
       >{{ lieu.rue }}</a
     >
     <div class="synthese">
-      <strong>{{ vm.noteFormatee(vm.moyenne(lieu)) }}</strong>
-      <span
-        >{{ lieu.avis.length }} {{ lieu.avis.length === 1 ? 'pote l’a testé' : 'potes l’ont testé'
-        }}<b>À goûter : {{ lieu.specialite }}</b></span
-      >
+      @if (lieu.avis.length) {
+        <strong>{{ vm.noteFormatee(vm.moyenne(lieu)) }}</strong>
+        <span>
+          {{ lieu.avis.length }} {{ lieu.avis.length === 1 ? 'pote l’a testé' : 'potes l’ont testé' }}
+          <b>À goûter : {{ lieu.specialite }}</b>
+        </span>
+      } @else {
+        <span class="statut-a-tester">
+          <b class="pastille-a-tester">À tester</b>
+          Ajoute ton avis après ta visite.
+        </span>
+      }
     </div>
     <div class="avis-liste">
       @for (avis of lieu.avis; track avis.id) {

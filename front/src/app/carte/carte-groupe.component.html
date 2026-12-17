@@ -1,14 +1,16 @@
 <main class="application" [class.choix-point]="vm.placement() || vm.rechercheLieu()">
   <app-carte
     [active]="!!vm.groupe()"
-    [adresses]="vm.adresses()"
+    [adresses]="vm.vue() === 'liste' ? vm.adressesAffichees() : vm.adresses()"
     [membres]="vm.groupe()?.membres ?? []"
     [selection]="vm.selection()"
+    [recentrageListe]="vm.recentrageListe()"
     [attr.inert]="vm.dialogue() ? '' : null"
     [placement]="vm.placement()"
     [rechercheLieu]="vm.rechercheLieu()"
     [lieuxVisibles]="
-      vm.rechercheLieu() || (vm.vue() === 'liste' && vm.filtres().budgetMax === undefined)
+      vm.rechercheLieu() ||
+      (vm.vue() === 'liste' && !vm.afficherATester() && vm.filtres().budgetMax === undefined)
     "
     (lieuChoisi)="vm.choisirLieu($event)"
     [nouveauRepere]="vm.point()"
@@ -55,6 +57,7 @@
       [class.liste-mobile]="vm.vue() === 'liste' && vm.listeMobile()"
       [class.mobile-carte]="vm.vue() === 'liste' && !vm.listeMobile()"
       [class.pleine-page]="vm.vue() !== 'liste'"
+      [class.fiche-recentree]="vm.vue() === 'fiche' && vm.recentrageListe()"
       [attr.aria-label]="vm.vue() === 'liste' ? 'Adresses du groupe' : 'Fiche et formulaires'"
     >
       @switch (vm.vue()) {

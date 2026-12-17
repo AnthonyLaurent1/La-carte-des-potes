@@ -51,12 +51,66 @@ Ouvre [la carte](http://localhost:4200). Le proxy Angular redirige les requêtes
 
 La carte utilise Leaflet et OpenStreetMap. Overpass recherche les lieux, Photon sert à la recherche de villes et prend le relais si la recherche de lieux échoue, et la Géoplateforme fournit le géocodage d’adresses. Ces recherches nécessitent une connexion Internet.
 
+## Déploiement gratuit sur Vercel et Neon
+
+La production utilise PostgreSQL sur Neon. Les commandes locales et les tests continuent d’utiliser SQLite par défaut. Le déploiement démarre avec une base Neon neuve.
+
+### 1. Créer et initialiser la base Neon
+
+1. Dans la [console Neon](https://console.neon.tech), crée un projet **Free**. Choisis une région proche de tes utilisateurs.
+2. Ouvre **Connect**. Désactive **Connection pooling** pour copier l’URL **directe**, à utiliser une fois pour la migration. Garde aussi la version **pooled**, qui servira au back Vercel. Conserve les paramètres TLS inclus dans les deux URL.
+3. Depuis la racine du dépôt, exécute les commandes ci-dessous dans PowerShell. Colle l’URL directe quand elle est demandée.
+
+```powershell
+npm install
+npm run build:shared
+npm run build --workspace back
+
+$env:DIRECT_DATABASE_URL = Read-Host 'URL Neon directe' -MaskInput
+try {
+  npm run migration:deploy --workspace back
+} finally {
+  Remove-Item Env:DIRECT_DATABASE_URL
+}
+```
+
+Le script doit afficher `Migration PostgreSQL appliquée.` ou `PostgreSQL est à jour.`. Le schéma est géré par les [migrations PostgreSQL](back/src/database/) et s’applique à Neon uniquement.
+
+### 2. Déployer l’API NestJS
+
+1. Envoie la version avec la configuration de déploiement sur ton dépôt GitHub.
+2. Sur [Vercel](https://vercel.com/new), crée un projet **Hobby** à partir de ce dépôt, avec **Root Directory** réglé sur `back` et le preset **NestJS**. Laisse activée l’option **Include source files outside of the Root Directory** pour qu’il puisse compiler `shared`.
+3. Ajoute les variables de production suivantes dans le projet du back.
+
+| Variable | Valeur |
+| --- | --- |
+| `DATABASE_URL` | URL **pooled** de Neon. Enregistre-la comme secret. |
+| `JWT_SECRET` | Secret aléatoire d’au moins 32 caractères, différent de celui utilisé en local. |
+| `FRONTEND_ORIGIN` | URL du site Angular dès qu’elle est connue, sans barre oblique finale. |
+
+Pour générer le secret JWT, exécute cette commande localement, puis colle le résultat dans Vercel.
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Déploie le back. Ouvre son domaine dans le navigateur et vérifie que la route `/` renvoie `Hello World!`.
+
+### 3. Déployer le front Angular
+
+1. Crée un second projet **Hobby** avec le même dépôt GitHub, avec **Root Directory** réglé sur `front`, le preset **Angular** et la même option d’accès aux fichiers hors du dossier racine.
+2. Ajoute `API_ORIGIN` dans les variables de production du front. Utilise le domaine HTTPS du back, sans `/api` à la fin.
+3. Déploie le front. [Sa configuration Vercel](front/vercel.mjs) redirige ses appels `/api` vers NestJS et permet d’ouvrir directement les liens vers un groupe.
+4. Si `FRONTEND_ORIGIN` n’était pas encore connu, renseigne-le dans le projet back et redéploie ce dernier. Si tu fais aussi des déploiements Preview, configure leurs variables séparément.
+
+Vérifie le site en créant un compte et un groupe, puis recharge le lien du groupe. Les URL Neon et le secret JWT restent réservés au back.
+
 ## Organisation du code
 
 | Dossier | Rôle |
 | --- | --- |
 | [`front/`](front/) | Application Angular, carte, formulaires et appels HTTP. |
-| [`back/`](back/) | API NestJS, validation des entrées, authentification, TypeORM et SQLite. |
+| [`back/`](back/) | API NestJS, validation des entrées, authentification et TypeORM avec SQLite en local et PostgreSQL en production. |
 | [`shared/`](shared/) | DTO, presenters et fonctions TypeScript utilisés par les deux applications. |
 
 ### Exemples TypeScript pour le barème

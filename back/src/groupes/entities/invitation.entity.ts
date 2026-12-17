@@ -20,9 +20,9 @@ export class InvitationEntity {
   @JoinColumn({ name: 'groupeId' })
   groupe!: Relation<GroupeEntity>;
 
-  @Column('datetime')
+  @Column({ type: Date })
   expireLe!: Date;
 
-  @Column('datetime', { nullable: true })
+  @Column({ type: Date, nullable: true })
   utiliseeLe!: Date | null;
 }

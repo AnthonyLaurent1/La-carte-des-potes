@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LessThanOrEqual, type EntityManager, type Repository } from 'typeorm';
+import { LessThanOrEqual, Raw, type EntityManager, type Repository } from 'typeorm';
 import type {
   CreerAdresseDto,
   FiltresAdresseDto,
@@ -33,7 +33,11 @@ export class AdressesRepository {
 
   trouverDoublon(groupeId: string, nom: string, rue: string, osmId?: string) {
     if (osmId) return this.repository.findOneBy({ groupeId, osmId });
-    return this.repository.findOneBy({ groupeId, nom: nom.trim(), rue: rue.trim() });
+    return this.repository.findOneBy({
+      groupeId,
+      nom: Raw((colonne) => `lower(${colonne}) = lower(:nom)`, { nom: nom.trim() }),
+      rue: Raw((colonne) => `lower(${colonne}) = lower(:rue)`, { rue: rue.trim() }),
+    });
   }
 
   creer(groupeId: string, lieu: Omit<CreerAdresseDto, 'premierAvis'>, manager: EntityManager) {

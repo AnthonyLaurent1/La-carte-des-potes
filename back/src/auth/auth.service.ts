@@ -13,6 +13,7 @@ import {
   type SessionDto,
   type UtilisateurPublicDto,
 } from '@carte-des-potes/shared';
+import { contrainteUniquePostgres } from '../database/contrainte-unique.js';
 import { UtilisateursRepository } from '../utilisateurs/utilisateurs.repository.js';
 
 function deriverCle(motDePasse: string, sel: string): Promise<Buffer> {
@@ -52,8 +53,9 @@ export class AuthService {
       return this.ouvrirSession(utilisateur);
     } catch (erreur) {
       if (
-        erreur instanceof QueryFailedError &&
-        erreur.message.includes('UNIQUE constraint failed: utilisateurs.email')
+        contrainteUniquePostgres(erreur) === 'uq_utilisateur_email' ||
+        (erreur instanceof QueryFailedError &&
+          erreur.message.includes('UNIQUE constraint failed: utilisateurs.email'))
       ) {
         throw new ConflictException('Cette adresse e-mail est déjà utilisée.');
       }

@@ -17,6 +17,7 @@ import {
   type ModifierAdresseDto,
 } from '@carte-des-potes/shared';
 import { AvisRepository } from '../avis/avis.repository.js';
+import { contrainteUniquePostgres } from '../database/contrainte-unique.js';
 import { GroupesRepository } from '../groupes/groupes.repository.js';
 import { AdressesRepository } from './adresses.repository.js';
 
@@ -146,11 +147,16 @@ export class AdressesService {
     rue: string,
     osmId?: string,
   ): Promise<never> {
-    if (
-      erreur instanceof QueryFailedError &&
-      /UNIQUE constraint failed: adresses\.groupeId, adresses\.(nom, adresses\.rue|osmId)/.test(erreur.message)
-    ) {
-      const identifiant = erreur.message.includes('adresses.osmId') ? osmId : undefined;
+    const contrainte = contrainteUniquePostgres(erreur);
+    const doublonOsm = contrainte === 'uq_adresse_groupe_osm' ||
+      (erreur instanceof QueryFailedError &&
+        erreur.message.includes('UNIQUE constraint failed: adresses.groupeId, adresses.osmId'));
+    const doublonAdresse = contrainte === 'uq_adresse_groupe_nom_rue' ||
+      (erreur instanceof QueryFailedError &&
+        erreur.message.includes('UNIQUE constraint failed: adresses.groupeId, adresses.nom, adresses.rue'));
+
+    if (doublonOsm || doublonAdresse) {
+      const identifiant = doublonOsm ? osmId : undefined;
       const existante = await this.adresses.trouverDoublon(groupeId, nom, rue, identifiant);
 
       throw new ConflictException({

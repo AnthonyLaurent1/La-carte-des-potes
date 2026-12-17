@@ -40,6 +40,6 @@ export class AvisEntity {
   @Column('text')
   commentaire!: string;
 
-  @CreateDateColumn({ type: 'datetime' })
+  @CreateDateColumn()
   creeLe!: Date;
 }

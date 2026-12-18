@@ -1,4 +1,4 @@
-<main class="application conexion">
+<main class="application conexion" animate.enter="entree-page">
   <app-carte />
   <section class="accueil surface" [attr.inert]="vm.dialogue() ? '' : null">
     <div class="identite">
@@ -19,7 +19,7 @@
       <p class="erreur" role="alert">{{ vm.erreur() }}</p>
     }
     @if (vm.modeAuth(); as mode) {
-      <form class="formulaire accueil-form" (ngSubmit)="vm.authentifier()" #formAuth="ngForm">
+      <form class="formulaire accueil-form" animate.enter="entree-contenu" (ngSubmit)="vm.authentifier()" #formAuth="ngForm">
         <h2>{{ mode === 'inscription' ? 'Créer un compte' : 'Connexion' }}</h2>
         @if (mode === 'inscription') {
           <label
@@ -76,7 +76,7 @@
         </button>
       </footer>
     } @else if (vm.session()) {
-      <div class="accueil-form">
+      <div class="accueil-form" animate.enter="entree-contenu">
         <app-actions-groupe />
       </div>
       <footer class="accueil-pied">
@@ -89,7 +89,7 @@
       </footer>
     } @else {
       <form
-        class="formulaire accueil-form"
+        class="formulaire accueil-form" animate.enter="entree-contenu"
         (ngSubmit)="vm.demanderGroupe('rejoindre')"
         #invitationAccueil="ngForm"
       >

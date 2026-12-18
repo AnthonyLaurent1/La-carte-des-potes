@@ -464,8 +464,9 @@ export class CarteComponent {
     const fond = this.fondVectoriel();
     if (!fond?.getSource('openmaptiles')) return [];
     const { x, y } = carte.getSize();
-    const coinHaut = carte.containerPointToLatLng([this.margePanneau(x) + 14, 14]);
-    const coinBas = carte.containerPointToLatLng([x - 14, y - 14]);
+    const { haut, bas } = this.margesVerticales(carte);
+    const coinHaut = carte.containerPointToLatLng([this.margePanneau(x) + 14, haut + 14]);
+    const coinBas = carte.containerPointToLatLng([x - 14, y - bas - 14]);
     const limites = this.leaflet!.latLngBounds(coinHaut, coinBas);
     const lieux = new Map<string, LieuCarte>();
     for (const feature of fond.querySourceFeatures('openmaptiles', { sourceLayer: 'poi' })) {
@@ -475,6 +476,14 @@ export class CarteComponent {
       }
     }
     return [...lieux.values()];
+  }
+
+  private margesVerticales(carte: CarteLeaflet) {
+    const styles = getComputedStyle(carte.getContainer());
+    return {
+      haut: Number.parseFloat(styles.getPropertyValue('--carte-menu-haut')) || 0,
+      bas: Number.parseFloat(styles.getPropertyValue('--carte-menu-bas')) || 0,
+    };
   }
 
   private margePanneau(largeur: number) {
@@ -489,14 +498,15 @@ export class CarteComponent {
     if (!carte || !leaflet || !reperes || (!lieux.length && !reperes.getLayers().length)) return;
     reperes.clearLayers();
     const identifiants = new Set(this.adresses().map((adresse) => adresse.osmId));
+    const { haut, bas } = this.margesVerticales(carte);
     const points = [];
     for (const lieu of lieux) {
       if (identifiants.has(lieu.osmId)) continue;
       const { x, y } = carte.latLngToContainerPoint([lieu.coordonnees.latitude, lieu.coordonnees.longitude]);
-      points.push({ valeur: lieu, x, y });
+      points.push({ valeur: lieu, x, y: y - haut });
     }
     const { x: largeur, y: hauteur } = carte.getSize();
-    const groupes = regrouperReperesVisibles(points, largeur, hauteur, this.margePanneau(largeur));
+    const groupes = regrouperReperesVisibles(points, largeur, hauteur - haut - bas, this.margePanneau(largeur));
     if (lieux.length) this.messageLieux.set(groupes.size ? '' : 'Aucun lieu à afficher dans ce cadre. Relance la recherche ici.');
     for (const groupe of groupes.values()) {
       const { valeur: lieu } = groupe[0]!;
@@ -681,8 +691,8 @@ export class CarteComponent {
 
   private centrerDepuisListe(carte: CarteLeaflet, coordonnees: CoordonneesDto) {
     const { x: largeur } = carte.getSize();
-    const panneau = Math.min(356, Math.max(290, largeur * 0.42)) + 14;
-    const decalage = this.leaflet!.point(largeur > 700 ? panneau / 2 : 0, 0);
+    const { haut, bas } = this.margesVerticales(carte);
+    const decalage = this.leaflet!.point(this.margePanneau(largeur) / 2, (haut - bas) / 2);
     const zoom = Math.max(carte.getZoom(), 14);
     const point = carte.project([coordonnees.latitude, coordonnees.longitude], zoom);
     const centre = carte.unproject(point.subtract(decalage), zoom);
@@ -709,8 +719,9 @@ export class CarteComponent {
     this.brouillon?.remove();
     this.brouillon = undefined;
     const grandEcran = carte.getSize().x > 700;
-    const padding: PointExpression = grandEcran ? [370, 68] : [28, 54];
-    const margeBasse: PointExpression = grandEcran ? [50, 90] : [44, 44];
+    const { haut, bas } = this.margesVerticales(carte);
+    const padding: PointExpression = grandEcran ? [370, 68] : [28, haut + 54];
+    const margeBasse: PointExpression = grandEcran ? [50, 90] : [44, bas + 44];
 
     for (const adresse of adresses) {
       const auteur = adresse.recommandation?.auteur ?? adresse.auteurs[0];

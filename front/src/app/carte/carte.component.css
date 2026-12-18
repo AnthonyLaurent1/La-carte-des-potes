@@ -183,7 +183,7 @@
 }
 @media (max-width: 700px) {
   .outils-carte {
-    top: 8px;
+    top: calc(var(--carte-menu-haut, 0px) + 8px);
     right: max(8px, env(safe-area-inset-right));
   }
   :host-context(.choix-point) .outils-carte {
@@ -194,7 +194,7 @@
     block-size: 44px;
   }
   .alerte-tuiles {
-    bottom: 24px;
+    bottom: calc(var(--carte-menu-bas, 0px) + 24px);
     left: max(8px, env(safe-area-inset-left));
     right: auto;
     max-width: min(230px, calc(100% - 65px));

@@ -78,6 +78,32 @@
   display: inline;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0s;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entree-page {
+    animation: apparition-page 180ms ease-out both;
+  }
+  .entree-contenu {
+    animation: apparition-contenu 200ms ease-out both;
+  }
+}
+
+@keyframes apparition-page {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+@keyframes apparition-contenu {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-width: 290px; }
 button, input, textarea { font: inherit; }
@@ -125,6 +151,7 @@ a { color: var(--lien); }
 }
 .repere-brouillon .repere-contenu { background: var(--rouge); color: #fff; padding-inline: 14px; }
 @media (max-width: 700px) {
+  .carte-mobile .leaflet-bottom { bottom: var(--carte-menu-bas, 0px); }
   .choix-point .leaflet-bottom { bottom: max(8px, env(safe-area-inset-bottom)); }
 }
 .repere-etablissement > span,

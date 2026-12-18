@@ -1,10 +1,9 @@
 <main
+  #application
+  animate.enter="entree-page"
   class="application"
   [class.choix-point]="vm.placement() || vm.rechercheLieu()"
-  [class.carte-mobile]="
-    !!vm.groupe() && !vm.placement() && !vm.rechercheLieu() &&
-    ((vm.vue() === 'liste' && !vm.listeMobile()) || (vm.vue() === 'fiche' && vm.recentrageListe()))
-  "
+  [class.carte-mobile]="carteMobile()"
 >
   <app-carte
     [active]="!!vm.groupe()"
@@ -22,7 +21,7 @@
     (pointChoisi)="vm.choisirPoint($event)"
   />
   @if (vm.groupe(); as courant) {
-    <header
+    <header #entete
       class="mobile-entete"
       [class.masque-mobile]="vm.vue() !== 'liste' || vm.listeMobile()"
       [attr.inert]="vm.dialogue() ? '' : null"
@@ -54,7 +53,7 @@
       </div>
     }
 
-    <section
+    <section #panneau
       class="panneau surface"
       [attr.inert]="vm.dialogue() ? '' : null"
       [class.panneau-liste]="vm.vue() === 'liste'"
@@ -66,19 +65,19 @@
     >
       @switch (vm.vue()) {
         @case ('liste') {
-          <app-liste-adresses />
+          <app-liste-adresses animate.enter="entree-contenu" />
         }
         @case ('fiche') {
-          <app-fiche-adresse />
+          <app-fiche-adresse animate.enter="entree-contenu" />
         }
         @case ('ajout') {
-          <app-ajout-adresse />
+          <app-ajout-adresse animate.enter="entree-contenu" />
         }
         @case ('edition') {
-          <app-edition-adresse />
+          <app-edition-adresse animate.enter="entree-contenu" />
         }
         @case ('avis') {
-          <app-avis-adresse />
+          <app-avis-adresse animate.enter="entree-contenu" />
         }
       }
     </section>

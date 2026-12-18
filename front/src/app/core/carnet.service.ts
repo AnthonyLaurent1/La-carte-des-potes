@@ -17,7 +17,7 @@ import type { LieuCarte } from './recherche-carte.service';
 import { couleur, initiale, nomType, noteFormatee, notes, typesLieu } from './pastilles';
 
 type Vue = 'liste' | 'fiche' | 'ajout' | 'edition' | 'avis';
-type Dialogue = 'filtres' | 'groupes' | 'membres' | 'invitation' | 'pioche' | null;
+type Dialogue = 'filtres' | 'groupes' | 'membres' | 'invitation' | 'swipe' | null;
 type ActionGroupe = 'creer' | 'rejoindre' | null;
 
 @Injectable({ providedIn: 'root' })
@@ -39,7 +39,6 @@ export class CarnetService {
   readonly dialogue = signal<Dialogue>(null);
   readonly groupeMembres = signal<{ groupe: GroupeMembreDto; retourGroupes: boolean } | null>(null);
   readonly invitation = signal<InvitationDto | null>(null);
-  readonly pioche = signal<ResumeAdresseDto | null>(null);
   readonly point = signal<CoordonneesDto | null>(null);
   readonly placement = signal(false);
   readonly rechercheLieu = signal(false);
@@ -62,7 +61,6 @@ export class CarnetService {
   readonly nomType = nomType;
   readonly noteFormatee = noteFormatee;
   readonly adressesATester = computed(() => this.adresses().filter(({ nombreAvis }) => nombreAvis === 0));
-  readonly adressesTestees = computed(() => this.adresses().filter(({ nombreAvis }) => nombreAvis > 0));
   readonly adressesAffichees = computed(() =>
     this.afficherATester() ? this.adressesATester() : this.adresses(),
   );
@@ -351,15 +349,10 @@ export class CarnetService {
     }
   }
 
-  tirerAdresse() {
-    const adresses = this.adressesTestees();
-    if (!adresses.length) return;
-    const choix =
-      adresses.length > 1
-        ? adresses.filter((adresse) => adresse.id !== this.pioche()?.id)
-        : adresses;
-    this.pioche.set(choix[Math.floor(Math.random() * choix.length)]);
-    this.dialogue.set('pioche');
+  ouvrirSwipe() {
+    if (!this.chargement() && this.adressesAffichees().length) {
+      this.dialogue.set('swipe');
+    }
   }
 
   ajouterAdresse() {

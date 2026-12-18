@@ -84,55 +84,6 @@
   border-radius: 99px;
   padding: 2px 8px;
 }
-.dialogue-pioche {
-  padding: 20px 24px;
-  gap: 12px;
-  text-align: center;
-}
-.pioche-entete {
-  font-size: 0.76rem;
-  color: var(--gris);
-}
-.fermer-pioche {
-  display: grid;
-  place-items: center;
-  background: transparent;
-  border: 1px solid var(--ligne);
-  color: inherit;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  font-size: 1.3rem;
-  padding: 0;
-}
-.carte-pioche {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 10px 5px 21px;
-}
-.carte-pioche h2 {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  margin-top: 10px;
-}
-.carte-pioche p {
-  color: var(--gris);
-  font-size: 0.82rem;
-}
-.carte-pioche blockquote {
-  font-size: 1.13rem;
-  font-weight: 760;
-  overflow-wrap: anywhere;
-  max-width: 100%;
-}
-.actions-pioche {
-  display: flex;
-  gap: 8px;
-}
-.actions-pioche button {
-  flex: 1;
-}
-
 @media (max-width: 700px) {
   .voile {
     place-items: end stretch;
@@ -147,40 +98,7 @@
   .dialogue-groupes {
     width: 100%;
   }
-  .dialogue-pioche {
-    height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
-    border: 0;
-    background: var(--rouge);
-    color: #fff;
-    align-content: stretch;
-    grid-template-rows: auto 1fr auto;
-  }
-  .pioche-entete {
-    color: #fff;
-  }
-  .fermer-pioche {
-    border-color: #fff9;
-  }
-  .carte-pioche {
-    align-self: center;
-    width: 100%;
-    background: var(--papier);
-    color: var(--encre);
-    border-radius: 20px;
-    padding: 23px 15px;
-  }
-  .actions-pioche {
-    flex-direction: column-reverse;
-  }
-  .actions-pioche .primaire {
-    background: var(--papier);
-    color: var(--encre);
-  }
-  .actions-pioche .secondaire {
-    background: transparent;
-    color: #fff;
-    border: 1px solid #fff;
+  .dialogue-swipe {
+    padding-top: max(18px, env(safe-area-inset-top));
   }
 }

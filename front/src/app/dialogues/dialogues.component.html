@@ -4,7 +4,7 @@
       #panneau
       class="surface dialogue"
       tabindex="-1"
-      [class.dialogue-pioche]="ouvert === 'pioche'"
+      [class.dialogue-swipe]="ouvert === 'swipe'"
       [class.dialogue-groupes]="ouvert === 'groupes' || ouvert === 'membres'"
       (click)="$event.stopPropagation()"
       role="dialog"
@@ -174,48 +174,8 @@
             <p class="etat" role="status">Création du code…</p>
           }
         }
-        @case ('pioche') {
-          @if (vm.pioche(); as adresse) {
-            <div class="ligne pioche-entete">
-              <p>
-                Pioché parmi {{ vm.adressesTestees().length }}
-                {{ vm.adressesTestees().length === 1 ? 'adresse' : 'adresses' }}
-                @if (vm.filtres().budgetMax !== undefined) {
-                  · {{ vm.filtres().budgetMax }} € max
-                }
-              </p>
-              <button
-                class="fermer-pioche"
-                type="button"
-                (click)="vm.fermerDialogue()"
-                aria-label="Fermer"
-              >
-                ×
-              </button>
-            </div>
-            <div class="carte-pioche">
-              @if (adresse.recommandation; as reco) {
-                <span class="avatar avatar-grand" [style.--avatar]="vm.couleur(reco.auteur)">{{
-                  vm.initiale(reco.auteur)
-                }}</span>
-                <p>{{ reco.auteur.pseudo }} te dit :</p>
-                <blockquote>« {{ reco.commentaire }} »</blockquote>
-              }
-              <h2 id="titre-dialogue">{{ adresse.nom }}</h2>
-              <p>
-                {{ adresse.quartier }} · {{ vm.libelleBudget(adresse.budgetParPersonne) }} ·
-                {{ vm.noteFormatee(adresse.noteMoyenne) }}/5
-              </p>
-            </div>
-            <div class="actions-pioche">
-              <button class="secondaire" type="button" (click)="vm.tirerAdresse()">
-                Repiocher
-              </button>
-              <button class="primaire" type="button" (click)="vm.ouvrirFiche(adresse.id)">
-                Voir la fiche
-              </button>
-            </div>
-          }
+        @case ('swipe') {
+          <app-swipe-adresses />
         }
       }
     </section>

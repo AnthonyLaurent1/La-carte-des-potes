@@ -151,16 +151,15 @@
   }
 </div>
 <footer class="pied-panneau ligne">
-  @if (!vm.afficherATester()) {
-    <button
-      class="primaire etendre"
-      type="button"
-      (click)="vm.tirerAdresse()"
-      [disabled]="vm.chargement() || !vm.adressesTestees().length"
-    >
-      On pioche ?
-    </button>
-  }
+  <button
+    class="primaire etendre"
+    type="button"
+    aria-haspopup="dialog"
+    (click)="vm.ouvrirSwipe()"
+    [disabled]="vm.chargement() || !vm.adressesAffichees().length"
+  >
+    Mode swipe
+  </button>
   <button class="secondaire bouton-liste" type="button" (click)="vm.listeMobile.set(true)">
     Liste
   </button>

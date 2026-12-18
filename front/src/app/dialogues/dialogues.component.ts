@@ -2,10 +2,11 @@ import { afterRenderEffect, Component, ElementRef, inject, viewChild } from '@an
 import { CarnetService } from '../core/carnet.service';
 import { ActionsGroupeComponent } from '../groupes/actions-groupe.component';
 import { couleur } from '../core/pastilles';
+import { SwipeAdressesComponent } from './swipe-adresses.component';
 
 @Component({
   selector: 'app-dialogues',
-  imports: [ActionsGroupeComponent],
+  imports: [ActionsGroupeComponent, SwipeAdressesComponent],
   templateUrl: './dialogues.component.html',
   styleUrl: './dialogues.component.css',
 })

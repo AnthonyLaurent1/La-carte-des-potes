@@ -1,0 +1,69 @@
+<header class="entete-swipe">
+  <h2 id="titre-dialogue" #titre tabindex="-1">Mode swipe</h2>
+  <button class="contour" type="button" (click)="vm.fermerDialogue()">Fermer</button>
+</header>
+
+<div class="pile-cartes" aria-live="polite">
+  @for (adresse of carteVisible(); track adresse.id) {
+    <div class="support-carte" animate.enter="entree-contenu">
+      <article
+        #carte
+        class="carte-adresse"
+        [class.en-glissement]="enGlissement()"
+        [style.--decalage-swipe.px]="decalage()"
+        [style.--angle-swipe.deg]="decalage() / 15"
+        (pointerdown)="debutGeste($event, carte)"
+        (pointermove)="deplacer($event)"
+        (pointerup)="finGeste($event)"
+        (pointercancel)="finGeste($event)"
+        (lostpointercapture)="finGeste($event)"
+      >
+        <div class="meta-carte">
+          <span>{{ vm.nomType(adresse.type) }}</span>
+          @if (adresse.nombreAvis) {
+            <span>★ {{ vm.noteFormatee(adresse.noteMoyenne) }}/5</span>
+          } @else {
+            <span class="pastille-a-tester">À tester</span>
+          }
+        </div>
+        <div class="adresse-swipe">
+          <h3>{{ adresse.nom }}</h3>
+          <p>{{ adresse.quartier }} · {{ vm.libelleBudget(adresse.budgetParPersonne) }}</p>
+        </div>
+        @if (adresse.recommandation; as reco) {
+          <figure>
+            <blockquote>« {{ reco.commentaire }} »</blockquote>
+            <figcaption>{{ reco.auteur.pseudo }}</figcaption>
+          </figure>
+        }
+        <p class="compteur-swipe" [attr.aria-label]="'Adresse ' + (index() + 1) + ' sur ' + nombre()">
+          {{ index() + 1 }} / {{ nombre() }}
+        </p>
+        @if (decalage() >= 26) {
+          <span class="choix-sur-carte choix-aimer" aria-hidden="true">J’aime</span>
+        } @else if (decalage() <= -26) {
+          <span class="choix-sur-carte choix-passer" aria-hidden="true">Passer</span>
+        }
+      </article>
+    </div>
+  } @empty {
+    <div class="fin-swipe">
+      <h3>Tu as vu toutes les adresses</h3>
+      <button #recommencer class="primaire" type="button" (click)="recommencerSerie()">
+        Remélanger
+      </button>
+    </div>
+  }
+</div>
+
+@if (carteVisible().length) {
+  <p class="aide-swipe">À gauche pour passer, à droite pour ouvrir la fiche.</p>
+  <footer class="actions-swipe">
+    <button class="secondaire" type="button" [attr.aria-disabled]="enCours()" (click)="choisir('passer')">
+      Passer
+    </button>
+    <button class="primaire" type="button" [attr.aria-disabled]="enCours()" (click)="choisir('aimer')">
+      <span aria-hidden="true">♥</span> J’aime
+    </button>
+  </footer>
+}

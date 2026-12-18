@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { presenterCoordonnees, type CoordonneesDto, type TypeLieu } from '@carte-des-potes/shared';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, fromEvent, takeUntil } from 'rxjs';
 
 export interface LieuCarte {
   osmId: string;
@@ -129,18 +129,22 @@ export class RechercheCarteService {
    *
    * @param centre - Coordonnées du centre de la recherche.
    * @param rayon - Rayon de recherche en kilomètres.
+   * @param signal - Annulation si la carte se déplace vers une autre zone.
    */
-  async etablissements(centre: CoordonneesDto, rayon: number): Promise<LieuCarte[]> {
+  async etablissements(centre: CoordonneesDto, rayon: number, signal: AbortSignal): Promise<LieuCarte[]> {
+    signal.throwIfAborted();
     try {
-      return await this.etablissementsOverpass(centre, rayon);
+      return await this.etablissementsOverpass(centre, rayon, signal);
     } catch {
-      return this.etablissementsPhoton(centre, rayon);
+      signal.throwIfAborted();
+      return this.etablissementsPhoton(centre, rayon, signal);
     }
   }
 
   private async etablissementsOverpass(
     centre: CoordonneesDto,
     rayon: number,
+    signal: AbortSignal,
   ): Promise<LieuCarte[]> {
     const metres = Math.round(rayon * 1000);
     const zone = [metres, centre.latitude.toFixed(5), centre.longitude.toFixed(5)].join(',');
@@ -154,7 +158,7 @@ export class RechercheCarteService {
       this.http.get<ResultatsOverpass>('https://overpass.private.coffee/api/interpreter', {
         params,
         timeout: 5500,
-      }),
+      }).pipe(takeUntil(fromEvent(signal, 'abort'))),
     );
     if (data.remark || !Array.isArray(data.elements)) {
       throw new Error('Résultats Overpass incomplets.');
@@ -202,6 +206,7 @@ export class RechercheCarteService {
   private async etablissementsPhoton(
     centre: CoordonneesDto,
     rayon: number,
+    signal: AbortSignal,
   ): Promise<LieuCarte[]> {
     const params = new HttpParams({
       fromObject: {
@@ -214,7 +219,8 @@ export class RechercheCarteService {
       },
     });
     const data = await firstValueFrom(
-      this.http.get<ResultatsPhoton>(this.endpoint + '/reverse', { params, timeout: 5500 }),
+      this.http.get<ResultatsPhoton>(this.endpoint + '/reverse', { params, timeout: 5500 })
+        .pipe(takeUntil(fromEvent(signal, 'abort'))),
     );
     const types: Record<string, TypeLieu> = { restaurant: 'restaurant', bar: 'bar', cafe: 'cafe' };
 

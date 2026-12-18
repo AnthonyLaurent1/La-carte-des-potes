@@ -36,7 +36,7 @@
           title="Chercher des lieux ici"
           [class.action-lieux]="rechercheLieu()"
           [attr.aria-busy]="chargementLieux()"
-          (click)="chercherLieux(true)"
+          (click)="chercherLieux('manuel')"
           [disabled]="chargementLieux()"
         >
           <span class="icone-lieux" aria-hidden="true"></span>
@@ -81,7 +81,7 @@
       @if (statutOutils(); as statut) {
         <p class="statut-carte" role="status">{{ statut }}</p>
       }
-      @if (lieuxVisibles() && !rechercheLieu() && resultatsLieuxVisibles()) {
+      @if (lieuxVisibles() && !rechercheLieu() && suiviLieuxActif()) {
         <button class="contour" type="button" (click)="masquerLieux()">Masquer les lieux</button>
       }
     }

@@ -70,6 +70,9 @@ const rendreFiordLisible: TransformStyleFunction = (_ancien, style) => ({
 });
 const CLE_VUE_CARTE = 'carte-des-potes.vue-carte';
 const ZOOM_RECHERCHE = 15;
+const ZOOM_MIN_SUIVI_LIEUX = 14;
+const DELAI_SUIVI_LIEUX = 450;
+type SuiviLieux = 'pret' | 'actif' | 'masque';
 const ATTRIBUTION_OPENFREEMAP =
   '<a href="https://openfreemap.org/">OpenFreeMap</a> · ' +
   '© <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · ' +
@@ -103,7 +106,8 @@ export class CarteComponent {
   readonly messageVilles = signal('');
   readonly chargementLieux = signal(false);
   readonly messageLieux = signal('');
-  readonly resultatsLieuxVisibles = computed(() => this.lieux().length > 0);
+  private readonly suiviLieux = signal<SuiviLieux>('pret');
+  readonly suiviLieuxActif = computed(() => this.suiviLieux() === 'actif');
   readonly statutOutils = computed(() => {
     if (this.lieuxVisibles() && this.chargementLieux()) return 'Recherche de lieux…';
     if (this.lieuxVisibles() && this.messageLieux()) return this.messageLieux();
@@ -128,7 +132,8 @@ export class CarteComponent {
   private readonly lieux = signal<LieuCarte[]>([]);
   private listeLieux?: import('leaflet').Popup;
   private derniereRecherche?: { cle: string; lieux: LieuCarte[] };
-  private versionLieux = 0;
+  private rechercheLieuxEnCours?: AbortController;
+  private delaiRechercheLieux?: ReturnType<typeof setTimeout>;
   private recentrerSurGroupe = true;
   private versionVue = 0;
   private versionLocalisation = 0;
@@ -184,7 +189,7 @@ export class CarteComponent {
       const ajout = this.rechercheLieu();
       if (!carte) return;
       untracked(() => {
-        this.masquerLieux();
+        this.effacerLieux();
         if (visibles && ajout) void this.chercherLieux();
       });
     });
@@ -195,6 +200,7 @@ export class CarteComponent {
 
     this.destroyRef.onDestroy(() => {
       this.detruite = true;
+      this.annulerRechercheLieux();
       cancelAnimationFrame(this.animationRecentrage);
       clearTimeout(this.delaiFond);
       this.redimensionnement?.disconnect();
@@ -310,26 +316,39 @@ export class CarteComponent {
   }
 
   private actualiserApresRecentrage(rechercher = false) {
-    const actualiser = rechercher || this.rechercheApresLocalisation || this.rechercheLieu() || this.chargementLieux();
-    this.masquerLieux();
+    const actualiser = rechercher || this.rechercheApresLocalisation || this.rechercheLieu() || this.suiviLieuxActif();
+    this.effacerLieux();
     if (actualiser) void this.chercherLieux();
   }
 
   masquerLieux() {
-    this.versionLieux++;
+    this.suiviLieux.set('masque');
+    this.effacerLieux();
+  }
+
+  private annulerRechercheLieux() {
+    clearTimeout(this.delaiRechercheLieux);
+    this.rechercheLieuxEnCours?.abort();
+    this.rechercheLieuxEnCours = undefined;
+    this.chargementLieux.set(false);
+  }
+
+  private effacerLieux() {
+    this.annulerRechercheLieux();
     this.rechercheApresLocalisation = false;
     this.listeLieux?.remove();
-    this.chargementLieux.set(false);
     this.messageLieux.set('');
     if (this.lieux().length) this.lieux.set([]);
   }
 
-  async chercherLieux(manuel = false) {
+  async chercherLieux(mode: 'manuel' | 'recentrage' | 'deplacement' = 'recentrage') {
     const carte = this.carte();
     const leaflet = this.leaflet;
     const reperes = this.reperesLieux;
-    if (!carte || !leaflet || !reperes || !this.lieuxVisibles() || this.chargementLieux()) return;
-    if (manuel) {
+    if (!carte || !leaflet || !reperes || !this.lieuxVisibles() || this.placement()) return;
+    this.suiviLieux.set('actif');
+    this.annulerRechercheLieux();
+    if (mode === 'manuel') {
       this.listeLieux?.remove();
       this.statutPosition.set('');
       this.rechercheVilleAffichee.set(false);
@@ -340,15 +359,19 @@ export class CarteComponent {
       return;
     }
 
-    const version = ++this.versionLieux;
     const taille = carte.getSize();
     const gauche = this.margePanneau(taille.x);
     const centreVisible = carte.containerPointToLatLng([(taille.x + gauche) / 2, taille.y / 2]);
-    if (carte.getZoom() < ZOOM_RECHERCHE) {
+    if (mode !== 'deplacement' && carte.getZoom() < ZOOM_RECHERCHE) {
       const centreCarte = carte.project(centreVisible, ZOOM_RECHERCHE).subtract([gauche / 2, 0]);
       this.recentrerSurGroupe = false;
       carte.setView(carte.unproject(centreCarte, ZOOM_RECHERCHE), ZOOM_RECHERCHE, { animate: false });
     }
+    // Un zoom déclenché par cette recherche peut avoir programmé sa propre relance.
+    clearTimeout(this.delaiRechercheLieux);
+    const controleur = new AbortController();
+    this.rechercheLieuxEnCours = controleur;
+    const { signal } = controleur;
     const centre = centreVisible.wrap();
     const rayon = Math.min(
       3,
@@ -358,28 +381,35 @@ export class CarteComponent {
     const memoire = this.derniereRecherche;
     this.chargementLieux.set(true);
     this.messageLieux.set('');
-    this.lieux.set([]);
+    if (mode !== 'deplacement') this.lieux.set([]);
     try {
       const lieux =
         memoire?.cle === cle
           ? memoire.lieux
-          : await this.rechercherSurCarte(carte, version, { latitude: centre.lat, longitude: centre.lng }, rayon);
-      if (this.detruite || version !== this.versionLieux) return;
+          : await this.rechercherSurCarte(
+              carte, signal, { latitude: centre.lat, longitude: centre.lng }, rayon, mode === 'deplacement',
+            );
+      if (signal.aborted) return;
 
       if (lieux.length) this.derniereRecherche = { cle, lieux };
       this.lieux.set(lieux);
       this.messageLieux.set(lieux.length ? '' : 'Aucun lieu trouvé ici. Déplace la carte et réessaie.');
     } catch {
-      if (!this.detruite && version === this.versionLieux)
+      if (!signal.aborted)
         this.messageLieux.set('Recherche indisponible. Réessaie ou saisis l’adresse à la main.');
     } finally {
-      if (!this.detruite && version === this.versionLieux) this.chargementLieux.set(false);
+      if (this.rechercheLieuxEnCours === controleur) {
+        this.rechercheLieuxEnCours = undefined;
+        this.chargementLieux.set(false);
+      }
     }
   }
 
-  private async rechercherSurCarte(carte: CarteLeaflet, version: number, centre: CoordonneesDto, rayon: number) {
+  private async rechercherSurCarte(
+    carte: CarteLeaflet, signal: AbortSignal, centre: CoordonneesDto, rayon: number, apresDeplacement: boolean,
+  ) {
     if (!this.fondVectoriel()) await this.installationFond;
-    if (this.detruite || version !== this.versionLieux) return [];
+    if (signal.aborted) return [];
     const fond = this.fondVectoriel();
     if (fond) {
       if (!fond.getSource('openmaptiles') || !fond.isSourceLoaded('openmaptiles') || !fond.areTilesLoaded()) {
@@ -387,25 +417,47 @@ export class CarteComponent {
           const fin = () => {
             clearTimeout(delai);
             fond.off('idle', fin);
+            signal.removeEventListener('abort', fin);
             resolve();
           };
           const delai = setTimeout(fin, 2200);
           fond.once('idle', fin);
+          signal.addEventListener('abort', fin, { once: true });
         });
       }
-      if (this.detruite || version !== this.versionLieux) return [];
+      if (signal.aborted) return [];
       const lieux = this.lieuxDuFond(carte);
-      if (lieux.length) return lieux;
+      // Pendant le suivi, réutilise les tuiles pour éviter une requête externe à chaque arrêt.
+      if (lieux.length || apresDeplacement) return lieux;
     }
     try {
-      const lieux = await this.recherche.etablissements(centre, rayon);
-      return lieux.length || this.detruite || version !== this.versionLieux ? lieux : this.lieuxDuFond(carte);
+      const lieux = await this.recherche.etablissements(centre, rayon, signal);
+      return lieux.length || signal.aborted ? lieux : this.lieuxDuFond(carte);
     } catch (erreur) {
-      if (this.detruite || version !== this.versionLieux) return [];
+      if (signal.aborted) return [];
       const lieux = this.lieuxDuFond(carte);
       if (lieux.length) return lieux;
       throw erreur;
     }
+  }
+
+  private planifierRechercheLieux(carte: CarteLeaflet) {
+    clearTimeout(this.delaiRechercheLieux);
+    if (!this.suiviLieuxActif() || !this.lieuxVisibles() || this.placement() ||
+        getComputedStyle(carte.getContainer()).visibility === 'hidden') {
+      this.dessinerLieux();
+      return;
+    }
+    if (carte.getZoom() < ZOOM_MIN_SUIVI_LIEUX) {
+      if (this.lieux().length) this.lieux.set([]);
+      this.messageLieux.set('Zoome sur un quartier pour afficher les lieux.');
+      return;
+    }
+    this.delaiRechercheLieux = setTimeout(() => {
+      if (this.suiviLieuxActif() && getComputedStyle(carte.getContainer()).visibility !== 'hidden') {
+        void this.chercherLieux('deplacement');
+      }
+    }, DELAI_SUIVI_LIEUX);
   }
 
   private lieuxDuFond(carte: CarteLeaflet): LieuCarte[] {
@@ -523,10 +575,14 @@ export class CarteComponent {
     this.reperes = leaflet.layerGroup().addTo(carte);
     carte.createPane('lieuxPublics').style.zIndex = '590';
     this.reperesLieux = leaflet.layerGroup().addTo(carte);
-    carte.on('moveend', () => this.dessinerLieux());
+    carte.on('movestart', () => this.annulerRechercheLieux());
+    carte.on('moveend', () => this.planifierRechercheLieux(carte));
     carte.on('dragstart', () => {
       this.versionVue++;
       this.recentrerSurGroupe = false;
+      if (this.lieuxVisibles() && !this.placement() && this.suiviLieux() === 'pret') {
+        this.suiviLieux.set('actif');
+      }
     });
     carte.on('dragend zoomend', () => this.memoriserVue(carte));
     carte.on('click', ({ latlng }: LeafletMouseEvent) => {

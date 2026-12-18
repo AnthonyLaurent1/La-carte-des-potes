@@ -531,6 +531,9 @@ p.confirmation {
     gap: 6px;
     padding-top: 6px;
   }
+  .carte-mobile > .panneau .pied-panneau {
+    background: transparent;
+  }
   .mobile-carte .pied-panneau > button {
     min-height: 44px;
   }

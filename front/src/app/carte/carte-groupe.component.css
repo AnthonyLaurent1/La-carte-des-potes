@@ -51,6 +51,29 @@
   .carte-mobile > .panneau.fiche-recentree {
     height: min(44dvh, 350px);
   }
+  @supports ((backdrop-filter: blur(6px)) or (-webkit-backdrop-filter: blur(6px))) and
+    (background: color-mix(in srgb, white 84%, transparent)) {
+    .carte-mobile > .mobile-entete,
+    .carte-mobile > .panneau {
+      background: color-mix(in srgb, var(--papier) 84%, transparent);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    .carte-mobile > .mobile-entete .barre-groupe {
+      background: color-mix(in srgb, var(--doux) 40%, transparent);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .carte-mobile > .mobile-entete,
+    .carte-mobile > .panneau {
+      background: var(--papier);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .carte-mobile > .mobile-entete .barre-groupe {
+      background: var(--doux);
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .panneau.liste-mobile > app-liste-adresses {
       animation: apparition-liste 200ms ease-out both;

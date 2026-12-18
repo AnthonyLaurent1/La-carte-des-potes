@@ -3,27 +3,48 @@
 </div>
 <div #support class="support" aria-label="Carte interactive des bonnes adresses"></div>
 @if (active() && !placement()) {
-  <div class="outils-carte">
-    <div class="ligne">
+  <div class="outils-carte" (keydown.escape)="fermerRechercheVille($event)">
+    <div class="commandes-carte surface" role="group" aria-label="Commandes de la carte">
       <button
-        class="contour"
+        #boutonVille
         type="button"
-        (click)="rechercheVilleAffichee.set(!rechercheVilleAffichee())"
+        class="commande-carte"
+        aria-label="Rechercher une ville"
+        title="Rechercher une ville"
+        aria-controls="recherche-ville"
+        (click)="basculerRechercheVille()"
         [attr.aria-expanded]="rechercheVilleAffichee()"
       >
-        Rechercher une ville
+        <span class="icone-ville" aria-hidden="true"></span>
       </button>
       <button
-        class="contour"
         type="button"
+        class="commande-carte"
+        aria-label="Ma position"
+        title="Ma position"
+        [attr.aria-busy]="localisationEnCours()"
         (click)="localiser()"
         [disabled]="localisationEnCours()"
       >
-        {{ localisationEnCours() ? 'Localisation…' : 'Ma position' }}
+        <span class="icone-position" aria-hidden="true"></span>
       </button>
+      @if (lieuxVisibles()) {
+        <button
+          type="button"
+          class="commande-carte"
+          aria-label="Chercher des lieux ici"
+          title="Chercher des lieux ici"
+          [class.action-lieux]="rechercheLieu()"
+          [attr.aria-busy]="chargementLieux()"
+          (click)="chercherLieux(true)"
+          [disabled]="chargementLieux()"
+        >
+          <span class="icone-lieux" aria-hidden="true"></span>
+        </button>
+      }
     </div>
     @if (rechercheVilleAffichee()) {
-      <div class="surface recherche-ville">
+      <div id="recherche-ville" class="surface recherche-ville">
         <form (ngSubmit)="chercherVille()">
           <label
             >Ville<input
@@ -31,6 +52,7 @@
               [(ngModel)]="villeSaisie"
               placeholder="Lyon, Marseille…"
               autocomplete="off"
+              #champVille
           /></label>
           <button
             type="submit"
@@ -51,21 +73,10 @@
           }
         </div>
       </div>
-    }
-    @if (statutPosition()) {
-      <p class="statut-carte" role="status">{{ statutPosition() }}</p>
-    }
-    @if (lieuxVisibles()) {
-      <button
-        [class.primaire]="rechercheLieu()"
-        [class.contour]="!rechercheLieu()"
-        type="button"
-        (click)="chercherLieux()"
-        [disabled]="chargementLieux()"
-      >
-        {{ chargementLieux() ? 'Recherche…' : 'Chercher des lieux ici' }}
-      </button>
-      <p class="statut-carte" role="status">{{ messageLieux() }}</p>
+    } @else {
+      @if (statutOutils(); as statut) {
+        <p class="statut-carte" role="status">{{ statut }}</p>
+      }
     }
   </div>
 }

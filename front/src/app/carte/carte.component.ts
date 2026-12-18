@@ -2,6 +2,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  computed,
   effect,
   inject,
   input,
@@ -59,10 +60,19 @@ export class CarteComponent {
   readonly messageVilles = signal('');
   readonly chargementLieux = signal(false);
   readonly messageLieux = signal('');
+  private readonly rechercheManuelle = signal(false);
+  readonly statutOutils = computed(() => {
+    if (this.localisationEnCours()) return 'Localisation…';
+    if (this.statutPosition()) return this.statutPosition();
+    if (!this.lieuxVisibles() || (!this.rechercheLieu() && !this.rechercheManuelle())) return '';
+    return this.chargementLieux() ? 'Recherche de lieux…' : this.messageLieux();
+  });
   villeSaisie = '';
 
   private readonly recherche = inject(RechercheCarteService);
   private readonly support = viewChild<ElementRef<HTMLDivElement>>('support');
+  private readonly champVille = viewChild<ElementRef<HTMLInputElement>>('champVille');
+  private readonly boutonVille = viewChild<ElementRef<HTMLButtonElement>>('boutonVille');
   private readonly destroyRef = inject(DestroyRef);
   private readonly carte = signal<Map | null>(null);
   private leaflet?: typeof import('leaflet');
@@ -78,8 +88,12 @@ export class CarteComponent {
   private derniereEmprise = '';
   private dernierRecentrage: ResumeAdresseDto | null = null;
   private detruite = false;
+  private redimensionnement?: ResizeObserver;
+  private animationRecentrage = 0;
 
   constructor() {
+    effect(() => this.champVille()?.nativeElement.focus());
+
     effect(() => {
       const support = this.support()?.nativeElement;
       if (this.active() && support && !this.carte()) void this.initialiser(support);
@@ -96,7 +110,12 @@ export class CarteComponent {
       if (carte && this.active()) {
         this.dessiner(carte, adresses, membres, selection, point, placement, !!recentrage);
         if (recentrage && recentrage !== this.dernierRecentrage) {
-          this.centrerDepuisListe(carte, recentrage.coordonnees);
+          cancelAnimationFrame(this.animationRecentrage);
+          this.animationRecentrage = requestAnimationFrame(() => {
+            if (this.recentrageListe() !== recentrage) return;
+            carte.invalidateSize({ pan: false });
+            this.centrerDepuisListe(carte, recentrage.coordonnees);
+          });
         }
         this.dernierRecentrage = recentrage;
       }
@@ -110,6 +129,7 @@ export class CarteComponent {
       if (!visibles) {
         this.versionLieux++;
         this.chargementLieux.set(false);
+        this.rechercheManuelle.set(false);
         this.lieux.set([]);
       } else if (!localisationEnCours) {
         untracked(() => void this.chercherLieux());
@@ -124,6 +144,8 @@ export class CarteComponent {
 
     this.destroyRef.onDestroy(() => {
       this.detruite = true;
+      cancelAnimationFrame(this.animationRecentrage);
+      this.redimensionnement?.disconnect();
       this.carte()?.remove();
     });
   }
@@ -132,6 +154,7 @@ export class CarteComponent {
     const carte = this.carte();
     const leaflet = this.leaflet;
     if (!carte || !leaflet || this.localisationEnCours()) return;
+    this.rechercheVilleAffichee.set(false);
     if (!navigator.geolocation) {
       this.statutPosition.set('Localisation indisponible. Tu peux choisir une ville.');
       return;
@@ -179,6 +202,18 @@ export class CarteComponent {
     );
   }
 
+  basculerRechercheVille() {
+    this.statutPosition.set('');
+    this.rechercheVilleAffichee.update((ouverte) => !ouverte);
+  }
+
+  fermerRechercheVille(evenement: Event) {
+    if (!this.rechercheVilleAffichee()) return;
+    evenement.stopPropagation();
+    this.rechercheVilleAffichee.set(false);
+    this.boutonVille()?.nativeElement.focus();
+  }
+
   async chercherVille() {
     const texte = this.villeSaisie.trim();
     if (texte.length < 2 || this.chargementVilles()) return;
@@ -209,11 +244,16 @@ export class CarteComponent {
     else if (this.lieuxVisibles()) void this.chercherLieux();
   }
 
-  async chercherLieux() {
+  async chercherLieux(manuel = false) {
     const carte = this.carte();
     const leaflet = this.leaflet;
     const reperes = this.reperesLieux;
     if (!carte || !leaflet || !reperes || !this.lieuxVisibles()) return;
+    if (manuel) {
+      this.rechercheManuelle.set(true);
+      this.statutPosition.set('');
+      this.rechercheVilleAffichee.set(false);
+    }
 
     const version = ++this.versionLieux;
     const centre = carte.getCenter();
@@ -292,7 +332,7 @@ export class CarteComponent {
     if (this.detruite || this.carte() || !this.active()) return;
 
     this.leaflet = leaflet;
-    const carte = leaflet.map(support, { zoomControl: false }).setView([48.8668, 2.371], 13);
+    const carte = leaflet.map(support, { zoomControl: false, trackResize: false }).setView([48.8668, 2.371], 13);
     carte.attributionControl.setPrefix(false);
     leaflet.control.zoom({ position: 'bottomright' }).addTo(carte);
     leaflet
@@ -309,14 +349,15 @@ export class CarteComponent {
     carte.on('click', ({ latlng }: LeafletMouseEvent) => {
       if (this.placement()) this.pointChoisi.emit({ latitude: latlng.lat, longitude: latlng.lng });
     });
+    this.redimensionnement = new ResizeObserver(() => carte.invalidateSize({ pan: false }));
+    this.redimensionnement.observe(support);
     this.carte.set(carte);
-    this.localiser();
   }
 
   private centrerDepuisListe(carte: Map, coordonnees: CoordonneesDto) {
-    const { x: largeur, y: hauteur } = carte.getSize();
+    const { x: largeur } = carte.getSize();
     const panneau = Math.min(356, Math.max(290, largeur * 0.42)) + 14;
-    const decalage = this.leaflet!.point(largeur > 700 ? panneau / 2 : 0, largeur > 700 ? 0 : -hauteur / 4);
+    const decalage = this.leaflet!.point(largeur > 700 ? panneau / 2 : 0, 0);
     const zoom = Math.max(carte.getZoom(), 14);
     const point = carte.project([coordonnees.latitude, coordonnees.longitude], zoom);
     const centre = carte.unproject(point.subtract(decalage), zoom);
@@ -342,7 +383,9 @@ export class CarteComponent {
     reperes.clearLayers();
     this.brouillon?.remove();
     this.brouillon = undefined;
-    const padding: PointExpression = carte.getSize().x > 700 ? [370, 68] : [46, 115];
+    const grandEcran = carte.getSize().x > 700;
+    const padding: PointExpression = grandEcran ? [370, 68] : [28, 54];
+    const margeBasse: PointExpression = grandEcran ? [50, 90] : [44, 44];
 
     for (const adresse of adresses) {
       const auteur = adresse.recommandation?.auteur ?? adresse.auteurs[0];
@@ -386,7 +429,7 @@ export class CarteComponent {
       );
       carte.fitBounds(limites, {
         paddingTopLeft: padding,
-        paddingBottomRight: [50, 150],
+        paddingBottomRight: margeBasse,
         maxZoom: 15,
         animate: false,
       });
@@ -407,7 +450,7 @@ export class CarteComponent {
         .addTo(carte);
       carte.panInside(coords, {
         paddingTopLeft: padding,
-        paddingBottomRight: [58, 155],
+        paddingBottomRight: margeBasse,
         animate: false,
       });
     } else if (!recentrage) {
@@ -415,7 +458,7 @@ export class CarteComponent {
       if (lieu) {
         carte.panInside([lieu.coordonnees.latitude, lieu.coordonnees.longitude], {
           paddingTopLeft: padding,
-          paddingBottomRight: [58, 155],
+          paddingBottomRight: margeBasse,
           animate: false,
         });
       }

@@ -124,8 +124,7 @@ a { color: var(--lien); }
 }
 .repere-brouillon .repere-contenu { background: var(--rouge); color: #fff; padding-inline: 14px; }
 @media (max-width: 700px) {
-  .leaflet-bottom.leaflet-right { bottom: max(149px, calc(131px + env(safe-area-inset-bottom))); }
-  .choix-point .leaflet-bottom.leaflet-right { bottom: 12px; }
+  .choix-point .leaflet-bottom { bottom: max(8px, env(safe-area-inset-bottom)); }
 }
 .repere-etablissement {
   display: block;

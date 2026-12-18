@@ -1,4 +1,11 @@
-<main class="application" [class.choix-point]="vm.placement() || vm.rechercheLieu()">
+<main
+  class="application"
+  [class.choix-point]="vm.placement() || vm.rechercheLieu()"
+  [class.carte-mobile]="
+    !!vm.groupe() && !vm.placement() && !vm.rechercheLieu() &&
+    ((vm.vue() === 'liste' && !vm.listeMobile()) || (vm.vue() === 'fiche' && vm.recentrageListe()))
+  "
+>
   <app-carte
     [active]="!!vm.groupe()"
     [adresses]="vm.vue() === 'liste' ? vm.adressesAffichees() : vm.adresses()"

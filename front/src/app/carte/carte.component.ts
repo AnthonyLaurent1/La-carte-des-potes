@@ -25,6 +25,7 @@ import type {
   Marker,
   PointExpression,
 } from 'leaflet';
+import { regrouperReperesVisibles } from './reperes-visibles';
 import { couleur, initiale, nomType, noteFormatee } from '../core/pastilles';
 import {
   RechercheCarteService,
@@ -60,11 +61,11 @@ export class CarteComponent {
   readonly messageVilles = signal('');
   readonly chargementLieux = signal(false);
   readonly messageLieux = signal('');
-  private readonly rechercheManuelle = signal(false);
+  readonly resultatsLieuxVisibles = computed(() => this.lieux().length > 0);
   readonly statutOutils = computed(() => {
     if (this.localisationEnCours()) return 'Localisation…';
     if (this.statutPosition()) return this.statutPosition();
-    if (!this.lieuxVisibles() || (!this.rechercheLieu() && !this.rechercheManuelle())) return '';
+    if (!this.lieuxVisibles()) return '';
     return this.chargementLieux() ? 'Recherche de lieux…' : this.messageLieux();
   });
   villeSaisie = '';
@@ -81,6 +82,7 @@ export class CarteComponent {
   private maPosition?: CircleMarker;
   private reperesLieux?: LayerGroup;
   private readonly lieux = signal<LieuCarte[]>([]);
+  private listeLieux?: import('leaflet').Popup;
   private derniereRecherche?: { cle: string; lieux: LieuCarte[] };
   private versionLieux = 0;
   private recentrerSurGroupe = true;
@@ -124,22 +126,16 @@ export class CarteComponent {
     effect(() => {
       const carte = this.carte();
       const visibles = this.lieuxVisibles();
-      const localisationEnCours = this.localisationEnCours();
-      if (!carte || !this.reperesLieux) return;
-      if (!visibles) {
-        this.versionLieux++;
-        this.chargementLieux.set(false);
-        this.rechercheManuelle.set(false);
-        this.lieux.set([]);
-      } else if (!localisationEnCours) {
-        untracked(() => void this.chercherLieux());
-      }
+      const ajout = this.rechercheLieu();
+      if (!carte) return;
+      untracked(() => {
+        this.masquerLieux();
+        if (visibles && ajout) void this.chercherLieux();
+      });
     });
 
     effect(() => {
-      const lieux = this.lieux();
-      const adresses = this.adresses();
-      if (this.carte() && this.reperesLieux) this.dessinerLieux(this.reperesLieux, lieux, adresses);
+      this.dessinerLieux();
     });
 
     this.destroyRef.onDestroy(() => {
@@ -187,6 +183,7 @@ export class CarteComponent {
         this.recentrerSurGroupe = false;
         carte.setView(pos, coords.accuracy > 1000 ? 12 : 15, { animate: false });
         this.statutPosition.set('Carte centrée sur ta position.');
+        this.actualiserApresRecentrage();
       },
       (erreur) => {
         if (this.detruite) return;
@@ -241,22 +238,38 @@ export class CarteComponent {
     this.rechercheVilleAffichee.set(false);
     this.statutPosition.set('Carte centrée sur ' + ville.nom + '.');
     if (this.localisationEnCours()) this.localisationEnCours.set(false);
-    else if (this.lieuxVisibles()) void this.chercherLieux();
+    this.actualiserApresRecentrage();
+  }
+
+  private actualiserApresRecentrage() {
+    this.masquerLieux();
+    if (this.rechercheLieu()) void this.chercherLieux();
+  }
+
+  masquerLieux() {
+    this.versionLieux++;
+    this.listeLieux?.remove();
+    this.chargementLieux.set(false);
+    this.messageLieux.set('');
+    if (this.lieux().length) this.lieux.set([]);
   }
 
   async chercherLieux(manuel = false) {
     const carte = this.carte();
     const leaflet = this.leaflet;
     const reperes = this.reperesLieux;
-    if (!carte || !leaflet || !reperes || !this.lieuxVisibles()) return;
+    if (!carte || !leaflet || !reperes || !this.lieuxVisibles() || this.chargementLieux()) return;
     if (manuel) {
-      this.rechercheManuelle.set(true);
+      this.listeLieux?.remove();
       this.statutPosition.set('');
       this.rechercheVilleAffichee.set(false);
     }
 
     const version = ++this.versionLieux;
-    const centre = carte.getCenter();
+    const taille = carte.getSize();
+    const gauche = taille.x > 700 && !this.rechercheLieu()
+      ? Math.min(356, Math.max(290, taille.x * 0.42)) + 14 : 0;
+    const centre = carte.containerPointToLatLng([(taille.x + gauche) / 2, taille.y / 2]);
     const rayon = Math.min(
       3,
       Math.max(0.35, centre.distanceTo(carte.getBounds().getNorthEast()) / 1000),
@@ -277,11 +290,7 @@ export class CarteComponent {
 
       this.derniereRecherche = { cle, lieux };
       this.lieux.set(lieux);
-      this.messageLieux.set(
-        lieux.length
-          ? 'Choisis un établissement sur la carte.'
-          : 'Aucun lieu trouvé ici. Déplace la carte et réessaie.',
-      );
+      this.messageLieux.set(lieux.length ? '' : 'Aucun lieu trouvé ici. Déplace la carte et réessaie.');
     } catch {
       if (!this.detruite && version === this.versionLieux)
         this.messageLieux.set('Recherche indisponible. Réessaie ou saisis l’adresse à la main.');
@@ -290,40 +299,80 @@ export class CarteComponent {
     }
   }
 
-  private dessinerLieux(
-    reperes: LayerGroup,
-    lieux: readonly LieuCarte[],
-    adresses: readonly ResumeAdresseDto[],
-  ) {
+  private dessinerLieux() {
+    const carte = this.carte();
     const leaflet = this.leaflet;
-    if (!leaflet) return;
-
+    const reperes = this.reperesLieux;
+    const lieux = this.lieux();
+    if (!carte || !leaflet || !reperes || (!lieux.length && !reperes.getLayers().length)) return;
     reperes.clearLayers();
-    const identifiants = new Set(adresses.map((adresse) => adresse.osmId).filter(Boolean));
+    const identifiants = new Set(this.adresses().map((adresse) => adresse.osmId));
+    const points = [];
     for (const lieu of lieux) {
       if (identifiants.has(lieu.osmId)) continue;
-
-      const contenu = document.createElement('span');
-      contenu.className = 'repere-contenu';
-      contenu.textContent = lieu.nom;
+      const { x, y } = carte.latLngToContainerPoint([lieu.coordonnees.latitude, lieu.coordonnees.longitude]);
+      points.push({ valeur: lieu, x, y });
+    }
+    const { x: largeur, y: hauteur } = carte.getSize();
+    const gauche = largeur > 700 && !this.rechercheLieu()
+      ? Math.min(356, Math.max(290, largeur * 0.42)) + 14 : 0;
+    for (const groupe of regrouperReperesVisibles(points, largeur, hauteur, gauche).values()) {
+      const { valeur: lieu } = groupe[0]!;
+      const multiple = groupe.length > 1;
+      const limites = leaflet.latLngBounds(groupe.map(({ valeur: { coordonnees } }) =>
+        [coordonnees.latitude, coordonnees.longitude] as [number, number],
+      ));
+      const centre = limites.getCenter();
+      const nom = multiple ? `${groupe.length} lieux` : `${lieu.nom} · ${nomType(lieu.type)}`;
+      const etiquette = document.createElement('span');
+      etiquette.textContent = multiple ? String(groupe.length) : '';
       const repere = leaflet
-        .marker([lieu.coordonnees.latitude, lieu.coordonnees.longitude], {
+        .marker(centre, {
           pane: 'lieuxPublics',
           icon: leaflet.divIcon({
-            className: 'repere repere-etablissement',
-            html: contenu,
-            iconSize: undefined,
+            className: 'repere ' + (multiple ? 'repere-grappe' : 'repere-etablissement'),
+            html: etiquette,
+            iconSize: multiple ? [36, 36] : [28, 28],
           }),
-          title: lieu.nom,
-          alt: lieu.nom,
+          alt: nom,
+          autoPanOnFocus: false,
           riseOnHover: true,
         })
-        .on('click', () => this.lieuChoisi.emit(lieu))
         .addTo(reperes);
-      repere
-        .getElement()
-        ?.setAttribute('aria-label', 'Ouvrir ' + lieu.nom + ' · ' + nomType(lieu.type));
+      repere.getElement()?.setAttribute('aria-label', multiple ? `Afficher ${nom}` : `Ouvrir ${nom}`);
+      if (multiple) {
+        repere.on('click', () => {
+          if (carte.getZoom() < 18 && !limites.getSouthWest().equals(limites.getNorthEast())) {
+            carte.setView(centre, Math.min(18, carte.getZoom() + 2));
+          } else {
+            this.ouvrirListeLieux(carte, centre, groupe.map(({ valeur }) => valeur));
+          }
+        });
+      } else {
+        const titre = document.createElement('span');
+        titre.textContent = nom;
+        repere.bindTooltip(titre, { direction: 'top', offset: [0, -8] });
+        repere.on('click', () => this.lieuChoisi.emit(lieu));
+      }
     }
+  }
+
+  private ouvrirListeLieux(carte: Map, centre: import('leaflet').LatLng, lieux: LieuCarte[]) {
+    const contenu = document.createElement('div');
+    contenu.className = 'liste-lieux-carte';
+    for (const lieu of lieux) {
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.textContent = `${lieu.nom} · ${nomType(lieu.type)}`;
+      bouton.addEventListener('click', () => {
+        this.listeLieux?.remove();
+        this.lieuChoisi.emit(lieu);
+      });
+      contenu.append(bouton);
+    }
+    this.listeLieux = this.leaflet!.popup({ className: 'popup-lieux-carte', maxWidth: 230, maxHeight: 165 })
+      .setLatLng(centre).setContent(contenu).openOn(carte);
+    contenu.querySelector('button')?.focus({ preventScroll: true });
   }
 
   private async initialiser(support: HTMLDivElement) {
@@ -346,6 +395,7 @@ export class CarteComponent {
     this.reperes = leaflet.layerGroup().addTo(carte);
     carte.createPane('lieuxPublics').style.zIndex = '590';
     this.reperesLieux = leaflet.layerGroup().addTo(carte);
+    carte.on('moveend', () => this.dessinerLieux());
     carte.on('click', ({ latlng }: LeafletMouseEvent) => {
       if (this.placement()) this.pointChoisi.emit({ latitude: latlng.lat, longitude: latlng.lng });
     });
@@ -408,7 +458,7 @@ export class CarteComponent {
           icon: leaflet.divIcon({
             className: 'repere ' + (selectionnee ? 'repere-selectionne' : ''),
             html: contenu,
-            iconSize: selectionnee ? [174, 34] : [70, 34],
+            iconSize: selectionnee ? [152, 29] : [60, 28],
           }),
           title: adresse.nom,
           alt: adresse.nom,

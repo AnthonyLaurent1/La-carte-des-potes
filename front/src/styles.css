@@ -104,13 +104,13 @@ a { color: var(--lien); }
 .leaflet-control-attribution { font-size: .68rem; }
 .repere { display: grid; place-items: center; background: transparent; border: 0; }
 .repere-contenu {
-  display: inline-flex; gap: 5px; align-items: center;
+  display: inline-flex; gap: 4px; align-items: center;
   background: var(--papier); color: var(--encre); border: 1px solid var(--ligne); border-radius: 30px;
-  padding: 4px 9px 4px 5px; min-height: 31px; white-space: nowrap;
-  font: 800 .82rem 'Segoe UI', system-ui, sans-serif; box-shadow: 0 2px 6px #1724253b;
+  padding: 3px 6px 3px 4px; min-height: 24px; white-space: nowrap;
+  font: 750 .72rem 'Segoe UI', system-ui, sans-serif; box-shadow: 0 1px 3px #17242538;
 }
-.repere-contenu > span:last-child { overflow: hidden; text-overflow: ellipsis; max-width: 154px; }
-.repere-avatar { display: grid; place-items: center; border-radius: 50%; width: 21px; height: 21px; color: #1b2227; font-size: .66rem; }
+.repere-contenu > span:last-child { overflow: hidden; text-overflow: ellipsis; max-width: min(119px, 42vw); }
+.repere-avatar { display: grid; place-items: center; border-radius: 50%; width: 16px; height: 16px; color: #1b2227; font-size: .59rem; }
 .repere-selectionne .repere-contenu { color: var(--actif-texte); background: var(--actif-fond); border-color: var(--actif-fond); }
 @media (prefers-reduced-motion: no-preference) {
   .repere-selectionne .repere-contenu {
@@ -126,20 +126,47 @@ a { color: var(--lien); }
 @media (max-width: 700px) {
   .choix-point .leaflet-bottom { bottom: max(8px, env(safe-area-inset-bottom)); }
 }
-.repere-etablissement {
-  display: block;
-  width: max-content;
-  max-width: min(15rem, 60vw);
-  translate: -50% -50%;
-}
-.repere-etablissement .repere-contenu {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.repere-etablissement > span,
+.repere-grappe > span {
+  display: grid;
+  place-items: center;
   background: var(--lieu-fond);
   color: var(--lieu-texte);
-  border-color: var(--lieu-bord);
-  min-height: 25px;
-  padding: 4px 8px;
-  font-size: .73rem;
+  border: 1px solid var(--lieu-bord);
+  border-radius: 50%;
+}
+.repere-etablissement > span {
+  width: 10px;
+  height: 10px;
+  background: var(--lieu-texte);
+}
+.repere-grappe > span {
+  min-width: 25px;
+  height: 25px;
+  padding-inline: 3px;
+  font: 750 .68rem system-ui, sans-serif;
+}
+.repere-etablissement:hover > span,
+.repere-grappe:hover > span {
+  outline: 2px solid var(--lieu-bord);
+}
+.popup-lieux-carte .leaflet-popup-content-wrapper,
+.popup-lieux-carte .leaflet-popup-tip {
+  background: var(--papier);
+  color: var(--encre);
+}
+.liste-lieux-carte {
+  display: grid;
+  gap: 4px;
+}
+.liste-lieux-carte > button {
+  display: block;
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--doux);
+  color: var(--encre);
+  text-align: start;
+  overflow-wrap: anywhere;
 }

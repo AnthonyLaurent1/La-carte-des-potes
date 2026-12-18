@@ -151,6 +151,57 @@ a { color: var(--lien); }
 }
 .repere-brouillon .repere-contenu { background: var(--rouge); color: #fff; padding-inline: 14px; }
 @media (max-width: 700px) {
+  .application {
+    --fond-surface-carte: var(--papier);
+    --fond-barre-carte: var(--doux);
+    --flou-surface-carte: none;
+  }
+
+  @supports ((backdrop-filter: blur(6px)) or (-webkit-backdrop-filter: blur(6px))) and
+    (background: color-mix(in srgb, white 84%, transparent)) {
+    .application {
+      --fond-surface-carte: color-mix(in srgb, var(--papier) 84%, transparent);
+      --fond-barre-carte: color-mix(in srgb, var(--doux) 40%, transparent);
+      --flou-surface-carte: blur(6px);
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .application {
+        --fond-surface-carte: var(--papier);
+        --fond-barre-carte: var(--doux);
+        --flou-surface-carte: none;
+      }
+    }
+  }
+
+  .application .surface-carte,
+  .application .leaflet-control-zoom {
+    background: var(--fond-surface-carte);
+    -webkit-backdrop-filter: var(--flou-surface-carte);
+    backdrop-filter: var(--flou-surface-carte);
+  }
+
+  .application .leaflet-bar.leaflet-control-zoom {
+    border: 1px solid var(--ligne);
+    border-radius: 12px;
+  }
+  .application .leaflet-bar.leaflet-control-zoom a {
+    background: transparent;
+    color: var(--encre);
+    border-color: var(--ligne);
+  }
+  .application .leaflet-bar.leaflet-control-zoom a:first-child {
+    border-radius: 11px 11px 0 0;
+  }
+  .application .leaflet-bar.leaflet-control-zoom a:last-child {
+    border-radius: 0 0 11px 11px;
+  }
+  .application .leaflet-bar.leaflet-control-zoom a:hover:not(.leaflet-disabled) {
+    background: var(--doux);
+  }
+  .application .leaflet-bar.leaflet-control-zoom a.leaflet-disabled {
+    color: var(--gris);
+  }
+
   .carte-mobile .leaflet-bottom { bottom: var(--carte-menu-bas, 0px); }
   .choix-point .leaflet-bottom { bottom: max(8px, env(safe-area-inset-bottom)); }
 }

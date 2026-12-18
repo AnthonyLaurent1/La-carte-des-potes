@@ -4,7 +4,7 @@
 <div #support class="support" aria-label="Carte interactive des bonnes adresses"></div>
 @if (active() && !placement()) {
   <div class="outils-carte" (keydown.escape)="fermerRechercheVille($event)">
-    <div class="commandes-carte surface" role="group" aria-label="Commandes de la carte">
+    <div class="commandes-carte surface surface-carte" role="group" aria-label="Commandes de la carte">
       <button
         #boutonVille
         type="button"

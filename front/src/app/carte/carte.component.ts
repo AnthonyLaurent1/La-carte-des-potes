@@ -17,7 +17,7 @@ import type {
   UtilisateurPublicDto,
 } from '@carte-des-potes/shared';
 import { FormsModule } from '@angular/forms';
-import type { Map as MapLibre } from 'maplibre-gl';
+import type { Map as MapLibre, TransformStyleFunction } from 'maplibre-gl';
 import type {
   CircleMarker,
   LayerGroup,
@@ -38,8 +38,36 @@ import {
 
 const STYLES_CARTE = {
   clair: 'https://tiles.openfreemap.org/styles/liberty',
-  sombre: 'https://tiles.openfreemap.org/styles/dark',
+  sombre: 'https://tiles.openfreemap.org/styles/fiord',
 };
+const COULEURS_RUES_FIORD = new Map([
+  ['highway_minor', '#68758d'],
+  ['highway_major_inner', '#8291ab'],
+  ['highway_major_subtle', '#65748e'],
+]);
+const LIBELLES_FIORD = new Map([
+  ['highway_name_other', '#e3eaf5'],
+  ['place_suburb', '#d2e8f4'],
+  ['water_name', '#b8d5f1'],
+]);
+const rendreFiordLisible: TransformStyleFunction = (_ancien, style) => ({
+  ...style,
+  layers: style.layers.map((couche) => {
+    const rue = COULEURS_RUES_FIORD.get(couche.id);
+    if (couche.type === 'line' && rue) {
+      return { ...couche, paint: { ...couche.paint, 'line-color': rue } };
+    }
+    const libelle = LIBELLES_FIORD.get(couche.id);
+    if (couche.type === 'symbol' && libelle) {
+      return {
+        ...couche,
+        layout: { ...couche.layout, 'text-size': 12 },
+        paint: { ...couche.paint, 'text-color': libelle, 'text-halo-color': '#28344a' },
+      };
+    }
+    return couche;
+  }),
+});
 const CLE_VUE_CARTE = 'carte-des-potes.vue-carte';
 const ZOOM_RECHERCHE = 15;
 const ATTRIBUTION_OPENFREEMAP =
@@ -115,7 +143,13 @@ export class CarteComponent {
 
   constructor() {
     effect(() => this.champVille()?.nativeElement.focus());
-    effect(() => this.fondVectoriel()?.setStyle(STYLES_CARTE[this.theme.theme()], { diff: false }));
+    effect(() => {
+      const theme = this.theme.theme();
+      this.fondVectoriel()?.setStyle(STYLES_CARTE[theme], {
+        diff: false,
+        transformStyle: theme === 'sombre' ? rendreFiordLisible : undefined,
+      });
+    });
 
     effect(() => {
       const support = this.support()?.nativeElement;
@@ -262,7 +296,9 @@ export class CarteComponent {
     this.recentrerSurGroupe = false;
     const carte = this.carte();
     if (carte) {
-      carte.setView([ville.coordonnees.latitude, ville.coordonnees.longitude], ZOOM_RECHERCHE, {
+      const centre = carte.project([ville.coordonnees.latitude, ville.coordonnees.longitude], ZOOM_RECHERCHE)
+        .subtract([this.margePanneau(carte.getSize().x) / 2, 0]);
+      carte.setView(carte.unproject(centre, ZOOM_RECHERCHE), ZOOM_RECHERCHE, {
         animate: false,
       });
       this.memoriserVue(carte);
@@ -270,11 +306,11 @@ export class CarteComponent {
     this.rechercheVilleAffichee.set(false);
     this.statutPosition.set('Carte centrée sur ' + ville.nom + '.');
     if (this.localisationEnCours()) this.localisationEnCours.set(false);
-    this.actualiserApresRecentrage();
+    this.actualiserApresRecentrage(true);
   }
 
-  private actualiserApresRecentrage() {
-    const actualiser = this.rechercheApresLocalisation || this.rechercheLieu() || this.chargementLieux();
+  private actualiserApresRecentrage(rechercher = false) {
+    const actualiser = rechercher || this.rechercheApresLocalisation || this.rechercheLieu() || this.chargementLieux();
     this.masquerLieux();
     if (actualiser) void this.chercherLieux();
   }

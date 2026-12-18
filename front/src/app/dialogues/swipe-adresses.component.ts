@@ -1,7 +1,8 @@
 import {
-  afterRenderEffect, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild,
+  afterRenderEffect, Component, computed, DestroyRef, effect, ElementRef, inject, signal, viewChild,
 } from '@angular/core';
 import { CarnetService } from '../core/carnet.service';
+import { PhotoLieuService, type PhotoLieu } from '../core/photo-lieu.service';
 
 type ChoixCarte = 'passer' | 'aimer';
 
@@ -19,7 +20,9 @@ export class SwipeAdressesComponent {
   private readonly adresses = this.vm.adressesAffichees();
   private readonly ordre = signal(this.melanger());
   readonly index = signal(0);
-  readonly nombre = computed(() => this.ordre().length);
+  private readonly photos = inject(PhotoLieuService);
+  readonly photo = signal<PhotoLieu | null>(null);
+  readonly photoChargee = signal(false);
   readonly carteVisible = computed(() => this.ordre().slice(this.index(), this.index() + 1));
   readonly decalage = signal(0);
   readonly enCours = signal(false);
@@ -29,6 +32,13 @@ export class SwipeAdressesComponent {
   private detruit = false;
 
   constructor() {
+    effect((nettoyer) => {
+      const osmId = this.carteVisible()[0]?.osmId;
+      this.photo.set(null);
+      this.photoChargee.set(false);
+      const recherche = this.photos.trouver(osmId).subscribe((photo) => this.photo.set(photo));
+      nettoyer(() => recherche.unsubscribe());
+    });
     afterRenderEffect({
       write: () => {
         const recommencer = this.recommencer()?.nativeElement;

@@ -72,7 +72,8 @@ export class CarnetService {
     const lieu = this.fiche();
     if (!lieu) return '';
     const { latitude, longitude } = lieu.coordonnees;
-    return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`;
+    const params = new URLSearchParams({ api: '1', destination: `${latitude},${longitude}` });
+    return 'https://www.google.com/maps/dir/?' + params.toString();
   });
 
   connexion = { pseudo: '', email: '', motDePasse: '' };
@@ -394,10 +395,7 @@ export class CarnetService {
         ...this.formulaireAdresse,
         nom: lieu.nom.slice(0, 120),
         type: lieu.type,
-        rue: (
-          lieu.rue ??
-          `Point GPS · ${lieu.coordonnees.latitude.toFixed(5)}, ${lieu.coordonnees.longitude.toFixed(5)}`
-        ).slice(0, 200),
+        rue: (lieu.rue ?? 'Adresse non renseignée').slice(0, 200),
         quartier: (lieu.quartier ?? 'Quartier non renseigné').slice(0, 80),
         specialite: (lieu.specialite ?? 'Spécialité non renseignée').slice(0, 160),
         budgetParPersonne: null,

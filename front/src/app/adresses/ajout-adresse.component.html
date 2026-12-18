@@ -19,7 +19,9 @@
           <p class="sous-titre">
             {{ vm.nomType(lieu.type) }} · {{ vm.formulaireAdresse.quartier }}
           </p>
-          <p class="aide">{{ vm.formulaireAdresse.rue }}</p>
+          @if (lieu.rue) {
+            <p class="aide">{{ vm.formulaireAdresse.rue }}</p>
+          }
           <p class="aide">{{ vm.formulaireAdresse.specialite }}</p>
         </div>
       </div>

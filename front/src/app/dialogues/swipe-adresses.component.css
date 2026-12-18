@@ -60,8 +60,7 @@
 }
 .adresse-swipe p,
 figcaption,
-.aide-swipe,
-.compteur-swipe {
+.aide-swipe {
   color: var(--gris);
   font-size: 0.84rem;
 }
@@ -73,6 +72,25 @@ figure {
   border-inline-start: 2px solid var(--ligne);
   padding-inline-start: 10px;
 }
+.photo-swipe {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.photo-swipe img {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 26dvh, 185px);
+  object-fit: cover;
+  border-radius: 13px;
+}
+.photo-swipe figcaption {
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+.photo-swipe a {
+  color: inherit;
+}
 blockquote {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -83,7 +101,6 @@ blockquote {
 figcaption {
   margin-top: 5px;
 }
-.compteur-swipe,
 .aide-swipe,
 .fin-swipe {
   text-align: center;

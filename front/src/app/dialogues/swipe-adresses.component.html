@@ -18,6 +18,27 @@
         (pointercancel)="finGeste($event)"
         (lostpointercapture)="finGeste($event)"
       >
+        @if (photo(); as illustration) {
+          <figure class="photo-swipe" [hidden]="!photoChargee()">
+            <img
+              [src]="illustration.url"
+              [alt]="'Photo de ' + adresse.nom"
+              width="720"
+              height="420"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              draggable="false"
+              (load)="photoChargee.set(true)"
+              (error)="photo.set(null)"
+            />
+            <figcaption>
+              <a [href]="illustration.source" target="_blank" rel="noopener noreferrer"
+                (pointerdown)="$event.stopPropagation()">
+                {{ illustration.attribution }} · photo recadrée
+              </a>
+            </figcaption>
+          </figure>
+        }
         <div class="meta-carte">
           <span>{{ vm.nomType(adresse.type) }}</span>
           @if (adresse.nombreAvis) {
@@ -36,9 +57,7 @@
             <figcaption>{{ reco.auteur.pseudo }}</figcaption>
           </figure>
         }
-        <p class="compteur-swipe" [attr.aria-label]="'Adresse ' + (index() + 1) + ' sur ' + nombre()">
-          {{ index() + 1 }} / {{ nombre() }}
-        </p>
+
         @if (decalage() >= 26) {
           <span class="choix-sur-carte choix-aimer" aria-hidden="true">J’aime</span>
         } @else if (decalage() <= -26) {

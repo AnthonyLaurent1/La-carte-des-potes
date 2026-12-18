@@ -11,13 +11,14 @@
       {{ vm.nomType(lieu.type) }} · {{ lieu.quartier }} ·
       {{ vm.libelleBudget(lieu.budgetParPersonne, true) }}
     </p>
-    <a
-      class="adresse-lien"
-      [href]="vm.lienItineraire()"
-      target="_blank"
-      rel="noopener noreferrer"
-      >{{ lieu.rue }}</a
-    >
+    <div class="acces-adresse">
+      @if (lieu.rue && lieu.rue !== 'Adresse non renseignée' && !lieu.rue.startsWith('Point GPS ·')) {
+        <p>{{ lieu.rue }}</p>
+      }
+      <a class="secondaire" [href]="vm.lienItineraire()" target="_blank" rel="noopener noreferrer">
+        Y aller
+      </a>
+    </div>
     <div class="synthese">
       @if (lieu.avis.length) {
         <strong>{{ vm.noteFormatee(vm.moyenne(lieu)) }}</strong>

@@ -8,10 +8,17 @@
   font-size: 1.82rem;
   margin: 2px 0 4px;
 }
-.adresse-lien {
-  display: inline-block;
-  font-size: 0.82rem;
+.acces-adresse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
   margin-top: 7px;
+  color: var(--gris);
+  font-size: 0.82rem;
+}
+.acces-adresse a {
+  text-decoration: none;
 }
 .synthese {
   background: var(--doux);

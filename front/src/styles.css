@@ -1,4 +1,5 @@
 @import 'leaflet/dist/leaflet.css';
+@import 'maplibre-gl/dist/maplibre-gl.css';
 @import './app/app.css';
 
 :root {
@@ -86,8 +87,8 @@ button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 h1, h2, h3, p, blockquote { margin: 0; }
 a { color: var(--lien); }
-.leaflet-tile-pane { filter: saturate(.72) contrast(.9) brightness(1.09); }
-:root[data-theme='sombre'] .leaflet-tile-pane {
+.leaflet-gl-layer { position: absolute; pointer-events: none; }
+:root[data-theme='sombre'] .fond-carte-secours {
   filter: invert(1) hue-rotate(180deg) saturate(.52) brightness(.88) contrast(.91);
 }
 :root[data-theme='sombre'] .leaflet-bar a,

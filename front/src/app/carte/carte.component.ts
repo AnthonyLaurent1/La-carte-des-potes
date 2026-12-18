@@ -17,6 +17,7 @@ import type {
   UtilisateurPublicDto,
 } from '@carte-des-potes/shared';
 import { FormsModule } from '@angular/forms';
+import type { Map as MapLibre } from 'maplibre-gl';
 import type {
   CircleMarker,
   LayerGroup,
@@ -26,12 +27,22 @@ import type {
   PointExpression,
 } from 'leaflet';
 import { regrouperReperesVisibles } from './reperes-visibles';
+import { ThemeService } from '../core/theme.service';
 import { couleur, initiale, nomType, noteFormatee } from '../core/pastilles';
 import {
   RechercheCarteService,
   type LieuCarte,
   type VilleCarte,
 } from '../core/recherche-carte.service';
+
+const STYLES_CARTE = {
+  clair: 'https://tiles.openfreemap.org/styles/liberty',
+  sombre: 'https://tiles.openfreemap.org/styles/dark',
+};
+const ATTRIBUTION_OPENFREEMAP =
+  '<a href="https://openfreemap.org/">OpenFreeMap</a> · ' +
+  '© <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · ' +
+  '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
 @Component({
   selector: 'app-carte',
@@ -71,6 +82,8 @@ export class CarteComponent {
   villeSaisie = '';
 
   private readonly recherche = inject(RechercheCarteService);
+  private readonly theme = inject(ThemeService);
+  private readonly fondVectoriel = signal<MapLibre | null>(null);
   private readonly support = viewChild<ElementRef<HTMLDivElement>>('support');
   private readonly champVille = viewChild<ElementRef<HTMLInputElement>>('champVille');
   private readonly boutonVille = viewChild<ElementRef<HTMLButtonElement>>('boutonVille');
@@ -92,9 +105,11 @@ export class CarteComponent {
   private detruite = false;
   private redimensionnement?: ResizeObserver;
   private animationRecentrage = 0;
+  private delaiFond?: ReturnType<typeof setTimeout>;
 
   constructor() {
     effect(() => this.champVille()?.nativeElement.focus());
+    effect(() => this.fondVectoriel()?.setStyle(STYLES_CARTE[this.theme.theme()], { diff: false }));
 
     effect(() => {
       const support = this.support()?.nativeElement;
@@ -141,6 +156,7 @@ export class CarteComponent {
     this.destroyRef.onDestroy(() => {
       this.detruite = true;
       cancelAnimationFrame(this.animationRecentrage);
+      clearTimeout(this.delaiFond);
       this.redimensionnement?.disconnect();
       this.carte()?.remove();
     });
@@ -381,17 +397,13 @@ export class CarteComponent {
     if (this.detruite || this.carte() || !this.active()) return;
 
     this.leaflet = leaflet;
-    const carte = leaflet.map(support, { zoomControl: false, trackResize: false }).setView([48.8668, 2.371], 13);
+    const carte = leaflet.map(support, {
+      zoomControl: false,
+      trackResize: false,
+      maxZoom: 19,
+    }).setView([48.8668, 2.371], 13);
     carte.attributionControl.setPrefix(false);
     leaflet.control.zoom({ position: 'bottomright' }).addTo(carte);
-    leaflet
-      .tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      })
-      .on('tileerror', () => this.tuilesIndisponibles.set(true))
-      .on('tileload', () => this.tuilesIndisponibles.set(false))
-      .addTo(carte);
     this.reperes = leaflet.layerGroup().addTo(carte);
     carte.createPane('lieuxPublics').style.zIndex = '590';
     this.reperesLieux = leaflet.layerGroup().addTo(carte);
@@ -402,6 +414,68 @@ export class CarteComponent {
     this.redimensionnement = new ResizeObserver(() => carte.invalidateSize({ pan: false }));
     this.redimensionnement.observe(support);
     this.carte.set(carte);
+    void this.installerFond(carte, leaflet);
+  }
+
+  private async installerFond(carte: Map, leaflet: typeof import('leaflet')) {
+    let couche: import('leaflet').MaplibreGL | undefined;
+    let enSecours = false;
+    const secours = () => {
+      if (this.detruite || enSecours) return;
+      enSecours = true;
+      clearTimeout(this.delaiFond);
+      if (couche) {
+        this.fondVectoriel.set(null);
+        couche.remove();
+        couche = undefined;
+        carte.attributionControl.removeAttribution(ATTRIBUTION_OPENFREEMAP);
+      }
+      leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        className: 'fond-carte-secours',
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      })
+        .on('tileerror', () => this.tuilesIndisponibles.set(true))
+        .on('tileload', () => this.tuilesIndisponibles.set(false))
+        .addTo(carte);
+    };
+
+    try {
+      const contexte = document.createElement('canvas').getContext('webgl2');
+      if (!contexte) {
+        secours();
+        return;
+      }
+      contexte.getExtension('WEBGL_lose_context')?.loseContext();
+      const [{ maplibreGL }, { setWorkerUrl }, { default: workerUrl }] = await Promise.all([
+        import('@maplibre/maplibre-gl-leaflet'),
+        import('maplibre-gl'),
+        // TypeScript ne résout pas le type de l’URL produite par le loader Angular.
+        // @ts-expect-error Le worker est émis comme un fichier, pas importé comme un module.
+        import('maplibre-gl/dist/maplibre-gl-worker.mjs', { with: { loader: 'file' } }),
+      ]);
+      if (this.detruite) return;
+      setWorkerUrl(new URL(workerUrl, document.baseURI).href);
+      const options = { attributionControl: false as const, interactive: false, padding: 0.05 };
+      couche = maplibreGL(options);
+      couche.addTo(carte);
+      carte.attributionControl.addAttribution(ATTRIBUTION_OPENFREEMAP);
+      const fond = couche.getMaplibreMap();
+      this.delaiFond = setTimeout(secours, 15_000);
+      fond.once('load', () => clearTimeout(this.delaiFond));
+      fond.once('webglcontextlost', secours);
+      this.fondVectoriel.set(fond);
+    } catch {
+      // Leaflet peut avoir attaché le conteneur avant l’échec du constructeur WebGL.
+      if (couche && !couche.getMaplibreMap()) {
+        const conteneur = couche.getContainer();
+        couche.onRemove = function () {
+          conteneur?.remove();
+          return this;
+        };
+      }
+      secours();
+    }
   }
 
   private centrerDepuisListe(carte: Map, coordonnees: CoordonneesDto) {

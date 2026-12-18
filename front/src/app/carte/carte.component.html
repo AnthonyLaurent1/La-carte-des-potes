@@ -59,7 +59,7 @@
             class="primaire"
             [disabled]="chargementVilles() || villeSaisie.trim().length < 2"
           >
-            Chercher
+            {{ chargementVilles() ? 'Recherche…' : 'Chercher' }}
           </button>
         </form>
         @if (messageVilles()) {
@@ -67,11 +67,15 @@
         }
         <div class="suggestions">
           @for (ville of villes(); track $index) {
-            <button type="button" (click)="allerDansVille(ville)">
+            <button type="button" (click)="allerDansVille(ville)"
+              [attr.aria-label]="ville.nom + (ville.description ? ' · ' + ville.description : '')">
               <strong>{{ ville.nom }}</strong> <small>{{ ville.description }}</small>
             </button>
           }
         </div>
+        @if (villes()[0]?.source === 'IGN') {
+          <small>Communes françaises · © IGN / Géoplateforme</small>
+        }
       </div>
     } @else {
       @if (statutOutils(); as statut) {

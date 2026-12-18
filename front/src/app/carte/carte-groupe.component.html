@@ -15,10 +15,7 @@
     [attr.inert]="vm.dialogue() ? '' : null"
     [placement]="vm.placement()"
     [rechercheLieu]="vm.rechercheLieu()"
-    [lieuxVisibles]="
-      vm.rechercheLieu() ||
-      (vm.vue() === 'liste' && !vm.afficherATester() && vm.filtres().budgetMax === undefined)
-    "
+    [lieuxVisibles]="vm.rechercheLieu() || vm.vue() === 'liste'"
     (lieuChoisi)="vm.choisirLieu($event)"
     [nouveauRepere]="vm.point()"
     (adresseChoisie)="vm.selectionnerSurCarte($event)"

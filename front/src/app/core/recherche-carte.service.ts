@@ -17,6 +17,14 @@ export interface VilleCarte {
   nom: string;
   description: string;
   coordonnees: CoordonneesDto;
+  source?: 'IGN';
+}
+
+interface ResultatsCommunesIgn {
+  features: {
+    geometry: { coordinates: [number, number] };
+    properties: { name?: string; context?: string; type?: string; score?: number; citycode?: string };
+  }[];
 }
 
 interface ProprietesPhoton {
@@ -63,16 +71,40 @@ export class RechercheCarteService {
   private readonly endpoint = 'https://photon.komoot.io';
 
   async villes(texte: string): Promise<VilleCarte[]> {
+    const q = texte.trim();
+    try {
+      const params = new HttpParams({ fromObject: { q, type: 'municipality', limit: '6' } });
+      const data = await firstValueFrom(
+        this.http.get<ResultatsCommunesIgn>('https://data.geopf.fr/geocodage/search', { params, timeout: 3500 }),
+      );
+      const communes = new Map<string, VilleCarte>();
+      for (const { geometry, properties } of data.features) {
+        const [longitude, latitude] = geometry.coordinates;
+        if (properties.type !== 'municipality' || !properties.name ||
+            (properties.score ?? 0) < .64 || !Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+        const id = properties.citycode ?? properties.name;
+        if (!communes.has(id)) communes.set(id, {
+          nom: properties.name,
+          description: properties.context ?? 'France',
+          coordonnees: presenterCoordonnees(latitude, longitude),
+          source: 'IGN',
+        });
+      }
+      if (communes.size) return [...communes.values()];
+    } catch {
+      // Photon couvre aussi les villes hors de France et sert de relais pour l’IGN.
+    }
+
     const params = new HttpParams({
       fromObject: {
-        q: texte.trim(),
+        q,
         limit: '6',
         lang: 'fr',
         layer: ['city', 'locality'],
       },
     });
     const data = await firstValueFrom(
-      this.http.get<ResultatsPhoton>(this.endpoint + '/api', { params, timeout: 8000 }),
+      this.http.get<ResultatsPhoton>(this.endpoint + '/api', { params, timeout: 5000 }),
     );
 
     return data.features.flatMap(({ geometry, properties }) => {
@@ -119,9 +151,9 @@ export class RechercheCarteService {
       ');out center;';
     const params = new HttpParams().set('data', requete);
     const data = await firstValueFrom(
-      this.http.get<ResultatsOverpass>('https://overpass.nextgis.com/api/interpreter', {
+      this.http.get<ResultatsOverpass>('https://overpass.private.coffee/api/interpreter', {
         params,
-        timeout: 8500,
+        timeout: 5500,
       }),
     );
     if (data.remark || !Array.isArray(data.elements)) {
@@ -182,7 +214,7 @@ export class RechercheCarteService {
       },
     });
     const data = await firstValueFrom(
-      this.http.get<ResultatsPhoton>(this.endpoint + '/reverse', { params, timeout: 9000 }),
+      this.http.get<ResultatsPhoton>(this.endpoint + '/reverse', { params, timeout: 5500 }),
     );
     const types: Record<string, TypeLieu> = { restaurant: 'restaurant', bar: 'bar', cafe: 'cafe' };
 
